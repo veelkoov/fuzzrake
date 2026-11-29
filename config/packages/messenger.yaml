@@ -5,14 +5,23 @@ framework:
 
         transports:
             # https://symfony.com/doc/current/messenger.html#transport-configuration
-            async-msg-queue: '%env(MESSENGER_TRANSPORT_DSN)%'
+            async-urgent-msg-queue:
+              dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+              options:
+                queue_name: urgent
+
+            async-msg-queue:
+              dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+              options:
+                queue_name: default
+
             failed-msg-queue: 'doctrine://default?queue_name=failed-msg-queue'
             # sync: 'sync://'
 
         routing:
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
-            'Symfony\Component\Mailer\Messenger\SendEmailMessage': async-msg-queue
+            'Symfony\Component\Mailer\Messenger\SendEmailMessage': async-urgent-msg-queue
 
 when@test:
    framework:
@@ -20,4 +29,5 @@ when@test:
            transports:
                # replace with your transport name here (e.g., my_transport: 'in-memory://')
                # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
+               async-urgent-msg-queue: 'test://?support_delay_stamp=true'
                async-msg-queue: 'test://?support_delay_stamp=true'

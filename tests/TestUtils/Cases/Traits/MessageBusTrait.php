@@ -42,6 +42,6 @@ trait MessageBusTrait
 
     private function getTransport(): TestTransport
     {
-        return $this->transport('async-msg-queue');
+        return $this->transport('async-msg-queue'); // TODO: Support async-urgent-msg-queue
     }
 }
