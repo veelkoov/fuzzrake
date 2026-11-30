@@ -43,9 +43,9 @@ final class Paths
     /**
      * @return non-empty-string
      */
-    public static function getCachePoolsDir(): string
+    public static function getSharePoolsDir(): string
     {
-        return self::getRepoTopDirPath().'/var/cache/test/pools';
+        return self::getRepoTopDirPath().'/var/share/test/pools';
     }
 
     /**

@@ -23,6 +23,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
             ->setSpeciesDoes(['Wolves'])
             ->setSpeciesDoesnt(['Coyotes'])
         );
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
 
@@ -55,6 +56,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
         ;
 
         self::persistAndFlush($a1, $a2, $a3);
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
         $crawler = self::$client->getCrawler();
@@ -92,6 +94,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
         $creator5 = UserCreator::get()->setCreatorId('TEST009')->setFormerCreatorIds([]);
 
         self::persistAndFlush($creator3, $creator4, $creator5);
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
         $crawler = self::$client->getCrawler();
