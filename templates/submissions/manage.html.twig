@@ -14,7 +14,7 @@
         {% set creator = importData.subjectCreator %}
 
         <p>
-            Updating: <a href="{{ path('rt_main', {_fragment: creator.lastCreatorId}) }}">{{ creator.name }} ({{ creator.lastCreatorId }})</a>.
+            Updating: <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}" target="_blank">{{ creator.name }} ({{ creator.lastCreatorId }})</a>.
 
             {% if '' != creator.inactiveReason %}
                 <span id="creator-hidden-warning" class="badge bg-warning text-dark">Hidden</span>
@@ -27,7 +27,7 @@
             Creators named similarly:
 
             {% for creator in similarlyNamedCreators %}
-                <a href="{{ path('rt_main', {_fragment: creator.lastCreatorId}) }}">{{ creator.allNames|join(' / ') }} ({{ creator.lastCreatorId }})</a>
+                <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}" target="_blank">{{ creator.allNames|join(' / ') }} ({{ creator.lastCreatorId }})</a>
                 {%- if loop.last %}.{% else %},{% endif %}
             {% endfor %}
         </p>

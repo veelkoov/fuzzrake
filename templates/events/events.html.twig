@@ -44,9 +44,9 @@
                         {% if event.typeDataUpdated %}
                             {{ event_description(event) }}
                         {% elseif event.typeCreatorAdded %}
-                            Added new maker/studio: <a href="{{ path('rt_main', {_fragment: event.creatorId}) }}">{{ event.creatorId }}</a>
+                            Added new maker/studio: <a href="{{ path('rt_creator', {creatorId: event.creatorId}) }}">{{ event.creatorId }}</a>
                         {% elseif event.typeCreatorUpdated %}
-                            Updated maker/studio: <a href="{{ path('rt_main', {_fragment: event.creatorId}) }}">{{ event.creatorId }}</a>
+                            Updated maker/studio: <a href="{{ path('rt_creator', {creatorId: event.creatorId}) }}">{{ event.creatorId }}</a>
                         {% elseif event.typeCsUpdated %}
 
                             <strong>{{ event.creatorName }}</strong> commissions status changed.

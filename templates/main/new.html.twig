@@ -16,7 +16,7 @@
     <ul>
         {% for creator in creators %}
             <li>
-                <a href="{{ path('rt_main', {_fragment: creator.lastCreatorId}) }}">{{ creator.name }}</a>
+                <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}">{{ creator.name }}</a>
                 {% if creator.formerly %}
                     <span class="text-body-secondary">
                         / {{ creator.formerly|join(' / ') }}

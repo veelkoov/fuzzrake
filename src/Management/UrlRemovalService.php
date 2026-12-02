@@ -113,12 +113,12 @@ final class UrlRemovalService
 
     private function sendNotification(Creator $creator, CreatorUrlsRemovalData $data): void
     {
-        $cardUrl = $this->primaryBaseUrl.$this->router->generate('rt_main',
-            ['_fragment' => $creator->getLastCreatorId()], UrlGeneratorInterface::ABSOLUTE_PATH);
-        $updateUrl = $this->primaryBaseUrl.$this->router->generate('rt_iu_form_step_start',
+        $cardUrl = $this->primaryBaseUrl.$this->router->generate('rt_creator',
             ['creatorId' => $creator->getLastCreatorId()], UrlGeneratorInterface::ABSOLUTE_PATH);
+        $updateUrl = $this->primaryBaseUrl.$this->router->generate('rt_iu_form_step_start',
+            referenceType: UrlGeneratorInterface::ABSOLUTE_PATH);
         $contactUrl = $this->primaryBaseUrl.$this->router->generate('rt_contact',
-            [], UrlGeneratorInterface::ABSOLUTE_PATH);
+            referenceType: UrlGeneratorInterface::ABSOLUTE_PATH);
 
         $subject = $data->hide ? "Your card at $this->websiteShortName has been hidden"
             : "Your information at $this->websiteShortName may require your attention";
@@ -141,7 +141,7 @@ final class UrlRemovalService
         $orAnd = $data->hide ? 'and' : 'or';
 
         $contents .= "\n\nFeel free to send new links$optionalAndRestore $orAnd update any other information ".
-            "at any time by using the following form:\n$updateUrl";
+            "at any time by logging into your account and using the following form:\n$updateUrl";
 
         $contents .= "\n\nIf you have any questions or need help with $this->websiteShortName, please do not hesitate"
             .' to initiate contact using any means listed on this page:'

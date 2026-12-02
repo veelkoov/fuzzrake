@@ -7,7 +7,7 @@ namespace App\Tests\ByNamespace\Management;
 use App\Data\Definitions\Fields\Field;
 use App\Management\UrlRemovalService;
 use App\Service\EmailService;
-use App\Tests\TestUtils\Cases\FuzzrakeTestCase;
+use App\Tests\TestUtils\Cases\FuzzrakeKernelTestCase;
 use App\Tests\TestUtils\UserCreator;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\DateTime\UtcClock;
@@ -17,13 +17,13 @@ use App\Utils\Mx\GroupedUrls;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Routing\RouterInterface;
 
-#[Small]
-class UrlRemovalService_handleRemovalTest extends FuzzrakeTestCase
+#[Medium]
+class UrlRemovalService_handleRemovalTest extends FuzzrakeKernelTestCase
 {
     use ClockSensitiveTrait;
 
@@ -33,17 +33,15 @@ class UrlRemovalService_handleRemovalTest extends FuzzrakeTestCase
     #[Override]
     protected function setUp(): void
     {
+        parent::setUp();
+
         $entityManagerMock = $this->createMock(EntityManagerInterface::class);
         $entityManagerMock->expects(self::once())->method('flush');
-
-        $routerMock = $this->createMock(RouterInterface::class);
-        $routerMock->expects(self::atMost(3))->method('generate')
-            ->willReturnOnConsecutiveCalls('/#TEST001', '/ui/update', '/contact');
 
         $this->emailServiceMock = $this->createMock(EmailService::class);
 
         $this->subject = new UrlRemovalService($entityManagerMock, 'ShortWebsiteName',
-            'https://website.base.address.example.com', $routerMock, $this->emailServiceMock);
+            'https://website.base.address.example.com', self::getContainerService(RouterInterface::class), $this->emailServiceMock);
 
         self::mockTime();
     }
@@ -165,13 +163,13 @@ class UrlRemovalService_handleRemovalTest extends FuzzrakeTestCase
                 self::assertSame(<<<'CONTENTS'
                     Hello The Hidden Creator!
 
-                    Your information at ShortWebsiteName ( https://website.base.address.example.com/#TEST001 ) may require your attention. All the links provided previously were found to be either no longer working, or to lead to inactive social accounts, and so have been removed:
+                    Your information at ShortWebsiteName ( https://website.base.address.example.com/c/TEST001 ) may require your attention. All the links provided previously were found to be either no longer working, or to lead to inactive social accounts, and so have been removed:
                     - https://getfursu.it/info
 
                     Since the remaining information+links on your card are not sufficient, your card has been hidden.
 
-                    Feel free to send new links (and restore your card's visibility) and update any other information at any time by using the following form:
-                    https://website.base.address.example.com/ui/update
+                    Feel free to send new links (and restore your card's visibility) and update any other information at any time by logging into your account and using the following form:
+                    https://website.base.address.example.com/user/iu_form/start
 
                     If you have any questions or need help with ShortWebsiteName, please do not hesitate to initiate contact using any means listed on this page:
                     https://website.base.address.example.com/contact
@@ -199,13 +197,13 @@ class UrlRemovalService_handleRemovalTest extends FuzzrakeTestCase
                 self::assertSame(<<<'CONTENTS'
                     Hello The Updated Creator!
 
-                    Your information at ShortWebsiteName ( https://website.base.address.example.com/#TEST001 ) may require your attention. The following links were found to be either no longer working, or to lead to inactive social accounts, and so have been removed:
+                    Your information at ShortWebsiteName ( https://website.base.address.example.com/c/TEST001 ) may require your attention. The following links were found to be either no longer working, or to lead to inactive social accounts, and so have been removed:
                     - https://getfursu.it/info
                     - https://example.com/prices
                     - https://example.com/commissions
 
-                    Feel free to send new links or update any other information at any time by using the following form:
-                    https://website.base.address.example.com/ui/update
+                    Feel free to send new links or update any other information at any time by logging into your account and using the following form:
+                    https://website.base.address.example.com/user/iu_form/start
 
                     If you have any questions or need help with ShortWebsiteName, please do not hesitate to initiate contact using any means listed on this page:
                     https://website.base.address.example.com/contact

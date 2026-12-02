@@ -197,8 +197,8 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertResponseStatusCodeIs(200);
 
         self::assertAnySelectorTextContains('p', 'Creators named similarly:');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST001"]', 'Catbert');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST002"]', 'Why / Dogbert & Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST001"]', 'Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST002"]', 'Why / Dogbert & Catbert');
     }
 
     public function testUpdatingExistingSubmissionWithoutImport(): void
