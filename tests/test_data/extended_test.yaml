@@ -926,20 +926,6 @@ test_data:
       just_id:
         before+update+after: ""
 
-  - URL_SCRITCH:
-      max_to_max:
-        before: "https://example.com/c1/URL_SCRITCH/before"
-        update+after: "https://example.com/c1/URL_SCRITCH/after"
-      new_max:
-        update+after: "https://example.com/c2/URL_SCRITCH"
-      min_to_max:
-        before: ""
-        update+after: "https://example.com/c3/URL_SCRITCH"
-      new_min:
-        update+after: ""
-      just_id:
-        before+update+after: ""
-
   - URL_FURTRACK:
       max_to_max:
         before: "https://example.com/c1/URL_FURTRACK/before"
