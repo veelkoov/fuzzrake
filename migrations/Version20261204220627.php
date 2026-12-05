@@ -19,8 +19,10 @@ final class Version20261204220627 extends AbstractMigration
     #[Override]
     public function up(Schema $schema): void
     {
+        $this->addSql("DELETE FROM creators_urls_states WHERE creator_url_id IN (SELECT id FROM creators_urls WHERE type = 'URL_SCRITCH')");
         $this->addSql("DELETE FROM creators_urls WHERE type = 'URL_SCRITCH'");
-        // TODO: Selected photos
+        $this->addSql("DELETE FROM creators_urls_states WHERE creator_url_id IN (SELECT id FROM creators_urls WHERE type = 'URL_PHOTOS' AND url LIKE 'https://scritch.es/%')");
+        $this->addSql("DELETE FROM creators_urls WHERE type = 'URL_PHOTOS' AND url LIKE 'https://scritch.es/%'");
     }
 
     #[Override]
