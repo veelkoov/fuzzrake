@@ -394,16 +394,8 @@ final class Data extends AbstractType
                 'required'   => false,
                 'empty_data' => '',
             ])
-            ->add('scritchUrl', UrlType::class, [
-                'label'            => 'Got Scritch page? Please copy+paste full link to your maker page:',
-                'help'             => '<strong>You may already have one created for you.</strong> Go claim your page already if it\'s there.',
-                'help_html'        => true,
-                'required'         => false,
-                'empty_data'       => '',
-                'default_protocol' => 'https',
-            ])
             ->add('furtrackUrl', UrlType::class, [
-                'label'            => 'Got Furtrack page? Please copy+paste full link to your maker page:',
+                'label'            => 'Got Furtrack page? Please copy+paste full link here:',
                 'help'             => '<strong>Someone may have already created one for you.</strong> Go there check for photos tagged with your studio\'s name already.',
                 'help_html'        => true,
                 'required'         => false,
@@ -411,15 +403,15 @@ final class Data extends AbstractType
                 'default_protocol' => 'https',
             ])
             ->add('photoUrls', TextareaType::class, [
-                'label'      => 'Choose up to 5 "featured" photos of your creations',
-                'help'       => 'You can use photos hosted on either <strong>Scritch or Furtrack</strong> or both (mixed), <strong>getfursu.it cannot serve photos from anywhere else</strong>. Kindly place each photo link in a single line. Check the instructions on adding/<wbr>reordering below.',
+                'label'      => 'Choose up to 5 "featured" photos hosted by Furtrack',
+                'help'       => '<strong>getfursu.it supports only photos hosted on Furtrack</strong>. Kindly place each photo link in a single line. Do not use photos with multiple maker tags!',
                 'help_html'  => true,
                 'required'   => false,
                 'empty_data' => '',
             ])
             ->add(self::FLD_PHOTOS_COPYRIGHT, ChoiceType::class, [
                 'label'     => 'Copyright acknowledgement',
-                'help'      => 'Fact of the photos being published on Scritch or Furtrack <strong>doesn\'t necessarily mean the photographers agreed to repost/reuse it elsewhere</strong>, including getfursu.it. Please make sure you are allowed to link those photos here.',
+                'help'      => 'Fact of the photos being published on Furtrack <strong>doesn\'t necessarily mean the photographers agreed to repost/reuse it elsewhere</strong>, including getfursu.it. Please make sure you are allowed to link those photos here.',
                 'help_html' => true,
                 'data'      => true === $options[self::OPT_PHOTOS_COPYRIGHT_OK] ? ['OK'] : [],
                 'required'  => false,

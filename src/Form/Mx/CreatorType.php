@@ -296,12 +296,6 @@ class CreatorType extends AbstractTypeWithDelete
                 'required'   => false,
                 'empty_data' => '',
             ])
-            ->add('scritchUrl', UrlType::class, [
-                'label'            => 'Scritch URL',
-                'required'         => false,
-                'empty_data'       => '',
-                'default_protocol' => 'https',
-            ])
             ->add('furtrackUrl', UrlType::class, [
                 'label'            => 'Furtrack URL',
                 'required'         => false,
@@ -309,7 +303,7 @@ class CreatorType extends AbstractTypeWithDelete
                 'default_protocol' => 'https',
             ])
             ->add('photoUrls', TextareaType::class, [
-                'label'      => 'Scritch photos URLs',
+                'label'      => 'Photos URLs',
                 'required'   => false,
                 'empty_data' => '',
             ])
