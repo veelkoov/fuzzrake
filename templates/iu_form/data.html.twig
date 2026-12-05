@@ -420,31 +420,25 @@
         <div class="row">
             <div class="col-lg-6">
                 {{ form_row(form.furtrackUrl) }}
+                <hr>
+                <div class="helphints-contents">
+                    This is what you are looking for: <em>https://www.furtrack.com/index/maker:YOUR_STUDIO_NAME_HERE</em> . How to find it? It's here on every photo of a creation of yours:
+
+                    <img src="{{ asset('images/furtrack/maker_tag.webp') }}" class="img-fluid rounded mx-auto d-block mt-2" alt="Furtrack photo popup sidebar showing maker's tag">
+                </div>
             </div>
             <div class="col-lg-6">
                 {{ form_row(form.photoUrls) }}
+                <hr>
+                <div class="helphints-contents">
+                    To copy a photo's address, open the photo and click the link in the upper-right corner of the pop-up. You should end up with something similar to this: <em>https://www.furtrack.com/p/49767</em>.<br>
+                    <img src="{{ asset('images/furtrack/photo_url.webp') }}" class="img-fluid rounded mx-auto d-block mt-2" alt="Furtrack photo popup sidebar showing photo's address">
+                </div>
             </div>
         </div>
         <div class="row">
-            <div class="co">
+            <div class="col">
                 {{ form_row(form.photosCopyright) }}
-            </div>
-        </div>
-    </div>
-
-    <div class="helphints-toggle">
-        <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#photosExplanation" aria-expanded="false" aria-controls="photosExplanation">How to properly add photos</button>
-    </div>
-
-    <div class="collapse helphints-contents" id="photosExplanation">
-        <div class="card">
-            <div class="card-body">
-                <ul>
-                    <li>
-                        To copy a link from <strong>Furtrack</strong>, open the photo and click the link in the upper-right corner of the pop-up. You should end up with something similar to this:
-                        <em>https://www.furtrack.com/p/49767</em>.
-                    </li>
-                </ul>
             </div>
         </div>
     </div>
