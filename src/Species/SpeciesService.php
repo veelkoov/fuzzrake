@@ -12,9 +12,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Veelkoov\Debris\Sets\StringSet;
 
 /**
- * @phpstan-type TSpecies             array<string, TSubspecies>
- * @phpstan-type TSubspecies          null|array<string, TNextLevelSubspecies>
- * @phpstan-type TNextLevelSubspecies null|array<string, mixed>
+ * @phpstan-type TSpecies    array<string, TSubspecies>
+ * @phpstan-type TSubspecies null|array<string, TSubspecies>
  */
 class SpeciesService
 {
@@ -67,7 +66,7 @@ class SpeciesService
         }
 
         foreach ($subspeciesData as $subNameOptFlag => $subsubspeciesData) {
-            $specie->addChild($this->createSpecie($species, $subNameOptFlag, $subsubspeciesData)); // @phpstan-ignore argument.type (Recurrence not possible to typehint)
+            $specie->addChild($this->createSpecie($species, $subNameOptFlag, $subsubspeciesData));
         }
 
         return $specie;

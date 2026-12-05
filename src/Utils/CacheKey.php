@@ -51,6 +51,6 @@ final class CacheKey
      */
     private static function replaceCallback(array $captures): string
     {
-        return self::ORD_WRAP.ord(Enforce::string($captures[0])).self::ORD_WRAP;
+        return self::ORD_WRAP.ord(Enforce::string($captures[0])[0]).self::ORD_WRAP;
     }
 }

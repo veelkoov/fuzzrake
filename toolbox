@@ -153,8 +153,13 @@ Available actions:
     tcf          run Twig CS Fixer
     ps           run PHPStan
     rector       run Rector
+
+    al           run ansible-lint
     el           run ESLint
     prettier     run Prettier
+    yl           run yamllint
+
+    os           start OpenSearch and PROD logs "sync"
 EOF
 }
 
@@ -182,11 +187,7 @@ function action() {
 
         'console')      run_console "$@" ;;
 
-        'cc')           run_console cache:clear && run_console app:precompute-data ;;
-        'cc-beta')      run_command ssh getfursu.it \
-            'docker exec fuzzrake-beta bin/console cache:clear && docker exec fuzzrake-beta bin/console app:precompute-data' ;;
-        'cc-prod')      run_command ssh getfursu.it \
-            'docker exec fuzzrake-prod bin/console cache:clear && docker exec fuzzrake-prod bin/console app:precompute-data' ;;
+        'cc')           run_command rm -rf var/{cache,share}/* ;;
 
         'pu')           run_docker_compose_exec ./bin/phpunit --order-by size,reverse "$@" ;;
         'pus')          action pu --group small  "$@" ;;
@@ -197,13 +198,11 @@ function action() {
         'tcf')          run_docker_compose_exec ./vendor/bin/twig-cs-fixer lint --fix "$@" ;;
         'ps')           run_docker_compose_exec ./vendor/bin/phpstan analyse -c phpstan.neon "$@" ;;
         'rector')       run_docker_compose_exec ./vendor/bin/rector process "$@" ;;
+
+        'al')           pushd ansible; ansible-lint -- *.yaml ;;
         'el')           run_pnpm eslint assets/scripts/ "$@" ;;
         'prettier')     run_pnpm prettier . --write "$@" ;;
-        'al')           pushd ansible; ansible-lint *.yaml ;;
         'yl')           yamllint . ;;
-
-        'tidy')         run_console app:data:tidy "$@" ;;
-        'tidyc')        action tidy --commit "$@" ;;
 
         'dbpull')       action_dbpull ;;
         'dbdump')       action_dbdump ;;
@@ -215,6 +214,16 @@ function action() {
         'release')      run_command ansible/release.yaml --diff "$@" ;;
 
         'get-snapshots') action_get_snapshots ;;
+
+        'os')
+            pushd opensearch
+            docker compose up -d
+            popd
+            while true; do
+                rsync --progress --verbose --compress --append "$PROD_ENV_SSH_PATH/var/log/prod-20*" var/log/
+                sleep 30
+            done
+        ;;
 
         *) error "Unknown action: '$action'" ;;
     esac
