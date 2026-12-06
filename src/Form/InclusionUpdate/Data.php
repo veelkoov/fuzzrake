@@ -396,15 +396,13 @@ final class Data extends AbstractType
             ])
             ->add('furtrackUrl', UrlType::class, [
                 'label'            => 'Got Furtrack page? Please copy+paste full link here:',
-                'help'             => '<strong>Someone may have already created one for you.</strong> Go there check for photos tagged with your studio\'s name already.',
-                'help_html'        => true,
                 'required'         => false,
                 'empty_data'       => '',
                 'default_protocol' => 'https',
             ])
             ->add('photoUrls', TextareaType::class, [
                 'label'      => 'Choose up to 5 "featured" photos hosted by Furtrack',
-                'help'       => '<strong>getfursu.it supports only photos hosted on Furtrack</strong>. Kindly place each photo link in a single line. Do not use photos with multiple maker tags!',
+                'help'       => '<strong>Only Furtrack is supported. No Instagram, no Flickr, etc.</strong> Kindly place each photo link in a single line.',
                 'help_html'  => true,
                 'required'   => false,
                 'empty_data' => '',

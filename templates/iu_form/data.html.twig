@@ -420,10 +420,14 @@
         <div class="row">
             <div class="col-lg-6">
                 {{ form_row(form.furtrackUrl) }}
-                <hr>
-                <div class="helphints-contents">
-                    This is what you are looking for: <em>https://www.furtrack.com/index/maker:YOUR_STUDIO_NAME_HERE</em> . How to find it? It's here on every photo of a creation of yours:
 
+                <div class="helphints-contents">
+                    Example: <em>https://www.furtrack.com/index/maker:YOUR_STUDIO</em>.
+
+                    <hr>
+
+                    <strong>Someone may have already created it for you.</strong> <a href="https://furtrack.com/" target="_blank">Go to furtrack.com</a> and look for photos already with your studio's name. Open any photo showing your fursuits, and copy the address of the orange tag:
+                    <br>
                     <img src="{{ asset('images/furtrack/maker_tag.webp') }}" class="img-fluid rounded mx-auto d-block mt-2" alt="Furtrack photo popup sidebar showing maker's tag">
                 </div>
             </div>
@@ -431,7 +435,8 @@
                 {{ form_row(form.photoUrls) }}
                 <hr>
                 <div class="helphints-contents">
-                    To copy a photo's address, open the photo and click the link in the upper-right corner of the pop-up. You should end up with something similar to this: <em>https://www.furtrack.com/p/49767</em>.<br>
+                    To copy a photo's address, open the photo and click the link in the upper-right corner of the pop-up. You should end up with something similar to this: <em>https://www.furtrack.com/p/383675</em>. Do not select photos with multiple maker tags!
+                    <br>
                     <img src="{{ asset('images/furtrack/photo_url.webp') }}" class="img-fluid rounded mx-auto d-block mt-2" alt="Furtrack photo popup sidebar showing photo's address">
                 </div>
             </div>
