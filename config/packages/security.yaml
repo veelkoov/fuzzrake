@@ -24,6 +24,7 @@ security:
                 default_target_path: rt_user_main
                 enable_csrf: true
                 login_path: rt_user_login
+                use_referer: true
             login_throttling:
                 max_attempts: 3
             logout:

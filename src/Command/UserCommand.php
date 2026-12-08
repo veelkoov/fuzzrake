@@ -9,7 +9,7 @@ use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 
-abstract class UserCommand
+abstract class UserCommand // TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-console-sub-commands
 {
     public function __construct(
         protected readonly UserRepository $userRepository,
