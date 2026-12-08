@@ -17,7 +17,7 @@ messenger:
 
       failed-msg-queue:
         dsn: 'doctrine://default?queue_name=failed-msg-queue'
-            sign: true # TODO: Why?
+        sign: true # TODO: Why?
 
         # sync: 'sync://'
 
