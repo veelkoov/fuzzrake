@@ -6,8 +6,14 @@ namespace App\Tests\TestUtils\Cases\Traits;
 
 use App\Entity\User;
 use App\Security\Role;
+use App\Utils\Exceptions\UncheckedException;
+use Facebook\WebDriver\Exception\WebDriverException;
+use Facebook\WebDriver\WebDriverBy;
 use LogicException;
 use PHPUnit\Framework\Attributes\Before;
+use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Panther\Client;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 trait UsersTrait
@@ -105,23 +111,30 @@ trait UsersTrait
     {
         // There may be better ways to do this now, or in the future. For now, this just works.
 
-        // @phpstan-ignore function.impossibleType,function.alreadyNarrowedType (Allow both Panther and KernelBrowser)
-        if (method_exists(self::$client, 'loginUser')) {
+        if (self::$client instanceof KernelBrowser) {
             self::$client->loginUser($user);
-        } else {
-            // @phpstan-ignore method.notFound (Panther only - method_exists above)
-            self::$client->get('/index.php/login');
+        } elseif (self::$client instanceof Client) {
+            try {
+                self::$client->get('/index.php/login');
 
-            // If we are already logged in, logout (redirects to the login form)
-            if (1 !== self::$client->getCrawler()->filterXPath('//input[@type="email" and @id="username"]')->count()) {
-                // @phpstan-ignore method.notFound (Panther only - method_exists above)
-                self::$client->get('/index.php/user/logout');
+                // If we are already logged in, logout (redirects to the login form)
+                // @phpstan-ignore method.nonObject,method.nonObject (Wrong context, false-positive)
+                if (1 === self::$client->getCrawler()->filter('#logout-button')->count()) {
+                    // @phpstan-ignore method.nonObject (Wrong context, false-positive)
+                    self::$client->findElement(WebDriverBy::id('logout-button'))->click();
+                }
+
+                self::$client->waitForVisibility('#login-button');
+
+                self::$client->submitForm('Sign in', [
+                    '_username' => $user->getEmail(),
+                    '_password' => self::DEFAULT_TEST_PASSWORD,
+                ]);
+            } catch (WebDriverException $exception) {
+                throw new UncheckedException($exception);
             }
-
-            self::$client->submitForm('Sign in', [
-                '_username' => $user->getEmail(),
-                '_password' => self::DEFAULT_TEST_PASSWORD,
-            ]);
+        } else {
+            throw new RuntimeException('Unsupported client: '.self::$client::class);
         }
     }
 

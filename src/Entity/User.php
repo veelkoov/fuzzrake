@@ -118,6 +118,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, HasEmai
             ->toArray();
 
         if (!arr_contains($roles, 'ROLE_VERIFIED') || arr_contains($roles, 'ROLE_LOCKED')) {
+            // TODO: Consider using the Symfony 8.2+ UserCheckerInterface
             $roles = []; // If we are not verified, or locked, you can't do anything
         }
 

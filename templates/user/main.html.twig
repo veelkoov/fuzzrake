@@ -32,7 +32,11 @@
     {% endif %}
 
     {% set html_logout_label %}<i class="fa-solid fa-user-large-slash"></i> Log out{% endset %}
-    {{ logout_button(html_logout_label, attr: {class: 'btn btn-outline-danger btn-large'}, formAttr: {class: 'd-inline-block'}) }}
+    {{ logout_button(
+        html_logout_label,
+        attr: {class: 'btn btn-outline-danger btn-large', id: 'logout-button'},
+        form_attr: {class: 'd-inline-block'},
+    ) }}
 
     <a href="{{ path('rt_user_change_email') }}" class="btn btn-outline-secondary btn-large">
         <i class="fa-solid fa-at"></i> Update email address
