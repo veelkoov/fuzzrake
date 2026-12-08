@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests;
+namespace App\Tests\Security;
 
 use App\Data\Submission\Status;
 use App\Security\Role;
