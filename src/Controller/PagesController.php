@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
+// TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-misc-changes-part-3#shortcuts-for-template-and-redirect-routes
 class PagesController extends AbstractController
 {
     #[Route(path: '/info', name: 'rt_info')]
