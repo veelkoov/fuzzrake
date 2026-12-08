@@ -72,7 +72,7 @@ class TrackCreatorsTaskTest extends FuzzrakeKernelTestCase
         $creator4 = UserCreator::get()->setCreatorId('TEST004')->setCommissionsUrls(['creator4_A']);
 
         self::persistAndFlush($creator1, $creator2, $creator3, $creator4);
-        self::clearQueue(); // The listener creates "refresh single creator tracking" messages
+        self::clearQueues(); // The listener creates "refresh single creator tracking" messages
 
         $intList = new IntVec([
             $creator1->getId() ?? 0,
@@ -98,8 +98,8 @@ class TrackCreatorsTaskTest extends FuzzrakeKernelTestCase
 
         $subject->trackCreatorsMessageHandler(new TrackCreatorsV1($intList, TrackCreatorsTask::MAX_RETRIES, true));
 
-        $message = self::getQueued(TrackCreatorsV1::class)->single();
-        self::clearQueue();
+        $message = self::fzrkGetQueued(TrackCreatorsV1::class)->single();
+        self::clearQueues();
 
         self::assertCount(2, $message->idsOfCreators);
         self::assertEqualsCanonicalizing(
@@ -111,6 +111,6 @@ class TrackCreatorsTaskTest extends FuzzrakeKernelTestCase
 
         $subject->trackCreatorsMessageHandler($message);
 
-        self::assertCount(0, self::getQueued(TrackCreatorsV1::class));
+        self::assertCount(0, self::fzrkGetQueued(TrackCreatorsV1::class));
     }
 }

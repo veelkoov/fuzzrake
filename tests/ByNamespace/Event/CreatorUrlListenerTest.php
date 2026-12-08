@@ -111,7 +111,7 @@ class CreatorUrlListenerTest extends FuzzrakeKernelTestCase
 
         self::flush();
 
-        $this->assertMessageBusQueueEmpty();
+        self::fzrkAssertNoQueuedMessages();
     }
 
     public function testMessagesAreNotDuplicated(): void
@@ -151,14 +151,14 @@ class CreatorUrlListenerTest extends FuzzrakeKernelTestCase
 
     private function assertSingleUpdateMiniaturesV1HasBeenSentFor(int $creatorId): void
     {
-        $queued = $this->getQueued(UpdateMiniaturesV1::class);
+        $queued = self::fzrkGetQueued(UpdateMiniaturesV1::class);
 
         self::assertSame($creatorId, $queued->single()->creatorId);
     }
 
     private function assertSingleTrackCreatorsV1HasBeenSentFor(int $creatorId): void
     {
-        $queued = $this->getQueued(TrackCreatorsV1::class);
+        $queued = self::fzrkGetQueued(TrackCreatorsV1::class);
 
         self::assertSameItems([$creatorId], $queued->single()->idsOfCreators);
     }
