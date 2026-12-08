@@ -27,6 +27,7 @@ security:
             login_throttling:
                 max_attempts: 3
             logout:
+                enable_csrf: true
                 path: rt_user_logout
                 target: rt_user_login
             user_checker_on_refresh: true
