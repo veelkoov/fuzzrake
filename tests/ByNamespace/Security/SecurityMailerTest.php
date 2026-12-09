@@ -6,17 +6,16 @@ namespace App\Tests\ByNamespace\Security;
 
 use App\Entity\User;
 use App\Security\SecurityMailer;
+use App\Tests\TestUtils\Cases\FuzzrakeKernelTestCase;
 use App\Tests\TestUtils\Cases\Traits\MessageBusTrait;
 use App\Utils\DateTime\UtcClock;
-use App\Utils\Enforce;
 use Override;
 use PHPUnit\Framework\Attributes\Medium;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 
 #[Medium]
-class SecurityMailerTest extends KernelTestCase
+class SecurityMailerTest extends FuzzrakeKernelTestCase
 {
     use MessageBusTrait;
 
@@ -28,7 +27,7 @@ class SecurityMailerTest extends KernelTestCase
     {
         parent::setUp();
 
-        self::$subject = Enforce::objectOf(self::getContainer()->get(SecurityMailer::class), SecurityMailer::class);
+        self::$subject = self::getContainerService(SecurityMailer::class);
         self::$user = new User()->setEmail('email@example.com');
     }
 
@@ -44,8 +43,8 @@ class SecurityMailerTest extends KernelTestCase
 
     public function testSendPasswordResetLink(): void
     {
-        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
-        self::$subject->sendConfirmationEmail(self::$user, $signatureComponents);
+        $resetToken = new ResetPasswordToken('resetPasswordToken', UtcClock::now(), UtcClock::time());
+        self::$subject->sendPasswordResetLink(self::$user, $resetToken);
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
@@ -55,8 +54,8 @@ class SecurityMailerTest extends KernelTestCase
 
     public function testSendConfirmationEmail(): void
     {
-        $resetToken = new ResetPasswordToken('resetPasswordToken', UtcClock::now(), UtcClock::time());
-        self::$subject->sendPasswordResetLink(self::$user, $resetToken);
+        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
+        self::$subject->sendConfirmationEmail(self::$user, $signatureComponents);
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);

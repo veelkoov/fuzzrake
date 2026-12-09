@@ -52,7 +52,7 @@ class UnverifiedController extends AbstractController
         return new Response('<div id="userinfo" data-roles="'.$userRolesCsSafe.'"></div>');
     }
 
-    #[Route(path: '/logout', name: 'rt_user_logout')]
+    #[Route(path: '/logout', name: 'rt_user_logout', methods: 'POST')]
     public function logout(): void
     {
         $this->logger->emergency(__METHOD__.' has been called.');
