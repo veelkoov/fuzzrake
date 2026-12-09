@@ -301,9 +301,6 @@
             "ref": "6dad798dd0f9536371957911281436501bdc0d8f"
         },
         "files": [
-            ".editorconfig",
-            ".symfony.local.yaml",
-            "AGENTS.md",
             "config/packages/cache.yaml",
             "config/packages/framework.yaml",
             "config/preload.php",
@@ -311,7 +308,10 @@
             "config/services.yaml",
             "public/index.php",
             "src/Controller/.gitignore",
-            "src/Kernel.php"
+            "src/Kernel.php",
+            ".editorconfig",
+            ".symfony.local.yaml",
+            "AGENTS.md"
         ]
     },
     "symfony/http-client": {
