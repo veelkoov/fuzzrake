@@ -7,10 +7,11 @@ namespace App\Tests\Security;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Security\Role;
-use App\Security\SecurityMailer;
 use App\Tests\TestUtils\Cases\FuzzrakeWebTestCase;
 use App\Tests\TestUtils\Cases\Traits\MessageBusTrait;
+use Composer\Pcre\Regex;
 use LogicException;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 class AccountManagementTest extends FuzzrakeWebTestCase
 {
@@ -39,17 +40,9 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         self::assertFlashShown('success', 'Confirmation email has been sent. Please check your inbox and SPAM folders in a few minutes.');
 
-        // FIXME: FFFFFFFFFFFFFUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
-        self::assertQueuedEmailCount(1);
-        $email = self::getMailerMessage(0);
-
         // Verify the user actually got created in the DB
         $createdUser = $this->retrieveTheUserFromDB($testingEmail);
-        self::assertInstanceOf(
-            User::class,
-            $createdUser,
-            'User should have been created in the DB.',
-        );
+        self::assertInstanceOf(User::class, $createdUser, 'User should have been created in the DB.');
 
         // The created user has no roles, which also means the email is not verified
         self::assertUserRolesAre($createdUser, 'none');
@@ -57,8 +50,21 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         // After registering we are still logged out
         self::checkThatTheUserIsLoggedOut();
 
-        //        self::assertEmailIsNotQueued($event);
-        // Emulate "clicking" the email
+        // We should have received an email
+        $verifyEmailUrl = $this->assertVerificationEmailSentGetUrl();
+
+        // Emulate "clicking" the email link
+        self::$client->request('GET', $verifyEmailUrl);
+
+        // We are still logged out even after confirming the email
+        self::checkThatTheUserIsLoggedOut();
+
+        // TODO: What message do we see?
+
+        // Refresh user data after verifying
+        self::getEM()->clear();
+        $createdUser = $this->retrieveTheUserFromDB($testingEmail);
+        self::assertNotNull($createdUser);
 
         // The created user is now verified
         self::assertUserRolesAre($createdUser, 'verifiedCreator');
@@ -71,7 +77,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         self::checkThatTheUserIsLoggedIn(email: $testingEmail);
 
-        // Assure the email is verified
+        // TODO: Assure the email is verified or creator interface is available?
     }
 
     public function testFailedLoginAttempt(): void
@@ -116,7 +122,22 @@ class AccountManagementTest extends FuzzrakeWebTestCase
     {
         self::assertSame(match ($expectedRoles) {
             'none' => [],
-            'verifiedCreator' => [Role::VERIFIED->value, Role::CREATOR->value],
+            'verifiedCreator' => [Role::CREATOR->value, Role::VERIFIED->value],
         }, $user->getRoles());
+    }
+
+    private function assertVerificationEmailSentGetUrl(): string
+    {
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        $text = $email->getTextBody();
+        self::assertIsString($text);
+        $match = Regex::match('#^[^\n ]+verify-email[^\n ]+$#m', $text);
+        self::assertTrue($match->matched);
+        $verifyEmailUrl = $match->matches[0];
+        self::assertIsString($verifyEmailUrl);
+
+        return $verifyEmailUrl;
     }
 }
