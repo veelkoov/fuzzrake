@@ -689,17 +689,6 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     }
 
     #[Length(max: 1024)]
-    public function getScritchUrl(): string
-    {
-        return $this->getUrl(Field::URL_SCRITCH);
-    }
-
-    public function setScritchUrl(string $scritchUrl): self
-    {
-        return $this->setUrl(Field::URL_SCRITCH, $scritchUrl);
-    }
-
-    #[Length(max: 1024)]
     public function getFurtrackUrl(): string
     {
         return $this->getUrl(Field::URL_FURTRACK);
