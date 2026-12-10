@@ -1,3 +1,5 @@
+**NOTE: Outdated document, approach changing**
+
 # Reviewers quickstart
 
 The system assigns you a random nickname, for example 🫑🐯🔴 (for now we cannot set ones of our choices). If you feel uncomfortable with what the system chosen for you, please let me know.

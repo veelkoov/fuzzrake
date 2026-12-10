@@ -1,3 +1,5 @@
+**NOTE: Outdated document, approach changing**
+
 # Submissions reviews
 
 ## Glossary
