@@ -1,4 +1,4 @@
-**NOTE: Outdated document, approach changing**
+**NOTE: Outdated document, approach changing. See [VERIFICATION](./VERIFICATION.md) instead.**
 
 # Submissions reviews
 

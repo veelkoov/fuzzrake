@@ -1,6 +1,6 @@
 # Introduction
 
-I HAD NO IDEA HOW TO START FOR MONTHS.
+I HAD NO IDEA HOW TO START FOR MONTHS. It's not better now.
 
 ## _Users_ expectations
 
