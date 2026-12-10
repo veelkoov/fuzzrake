@@ -4,23 +4,11 @@
 
 ## Glossary
 
-- **user(s)** = getfursu.it visitor(s), possibly browsing your information and navigating further to your _website/social/account_
-- **website/social/account(s)** = website(s) or social media account(s)/profile(s) like DeviantArt/Fur Affinity/Facebook/Instagram/BlueSky/Mastodon/Twitter and others
+Moved to [VERIFICATION](./VERIFICATION.md). Was still relevant.
 
 ## _Users_ expectations
 
-- As a user looking for commissions I want
-    - to find pricing easily
-- As a user looking for premades I want
-    - to find the offers easily
-- As a user I want
-    - to be able to contact the maker/studio easily
-    - to have FAQ and TOS available
-    - to avoid getting scammed, ghosted, etc.
-    - to find makers/studios matching my preferences
-    - my time not to be wasted on low-quality entries
-
-**See also:** [Core idea](./CORE_IDEA.md) to know what do we aim at.
+Moved to [VERIFICATION](./VERIFICATION.md). Was still relevant.
 
 ## What is the expected outcome of the review process
 
