@@ -8,6 +8,7 @@ use App\Captcha\CaptchaService;
 use App\Entity\User;
 use App\Form\ResetPasswordFormType;
 use App\Form\ResetPasswordRequestFormType;
+use App\Repository\UserRepository;
 use App\Security\Email;
 use App\Security\SecurityMailer;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,6 +37,7 @@ class ResetPasswordController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly ResetPasswordHelperInterface $resetPasswordHelper,
         private readonly EntityManagerInterface $entityManager,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
@@ -151,9 +153,7 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('rt_user_main');
         }
 
-        $user = $this->entityManager->getRepository(User::class)->findOneBy([
-            'email' => $typedEmail,
-        ]);
+        $user = $this->userRepository->loadUserByIdentifier($typedEmail);
 
         // Do not reveal whether a user account was found or not.
         if (null === $user) {

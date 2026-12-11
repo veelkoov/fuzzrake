@@ -11,6 +11,7 @@ use App\Tests\TestUtils\Cases\FuzzrakeWebTestCase;
 use App\Tests\TestUtils\Cases\Traits\MessageBusTrait;
 use Composer\Pcre\Regex;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 class AccountManagementTest extends FuzzrakeWebTestCase
@@ -148,7 +149,19 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::checkThatTheUserIsLoggedInByNavigatingToUserMain(email: self::DEFAULT_CREATOR_EMAIL);
     }
 
-    public function testPasswordReset(): void
+    public static function passwordResetDataProvider(): iterable
+    {
+        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
+        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+
+        return [
+            'Matching case' => [self::DEFAULT_CREATOR_EMAIL],
+            'Different case' =>[$emailWrongCase],
+        ];
+    }
+
+    #[DataProvider('passwordResetDataProvider')]
+    public function testPasswordReset(string $emailUsedInform): void
     {
         self::haveACreatorUser();
 
@@ -157,7 +170,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // Fill the form
         self::submitValidForm('Send password reset email', [
-            'reset_password_request_form[email]' => self::DEFAULT_CREATOR_EMAIL,
+            'reset_password_request_form[email]' => $emailUsedInform,
             $this->getCaptchaFieldName('right') => 'right',
         ]);
 
@@ -198,15 +211,6 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
     public function testPasswordResetExistingAndWrongEmailsShowSameMessage(): void
     {
-        self::haveACreatorUser();
-        self::markTestIncomplete(); // TODO
-    }
-
-    public function testPasswordResetDifferentEmailCase(): void
-    {
-        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
-        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
-
         self::haveACreatorUser();
         self::markTestIncomplete(); // TODO
     }
