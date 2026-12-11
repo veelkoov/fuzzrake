@@ -117,6 +117,16 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::markTestIncomplete(); // TODO
     }
 
+    public function testLoggingInDifferentEmailCase(): void
+    {
+        self::markTestIncomplete(); // TODO
+    }
+
+    public function testPasswordResetDifferentEmailCase(): void
+    {
+        self::markTestIncomplete(); // TODO
+    }
+
     private function checkThatTheUserIsLoggedOut(): void
     {
         self::$client->request('GET', '/user/main');
