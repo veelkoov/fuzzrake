@@ -117,4 +117,9 @@ abstract class FuzzrakeWebTestCase extends WebTestCase
         self::getEM()->getRepository(Submission::class)->find($submissionId)?->setStatus($status);
         self::flush();
     }
+
+    protected function assertFlashShown(string $type, string $message): void
+    {
+        self::assertSelectorTextSame("div.alert-$type", $message);
+    }
 }
