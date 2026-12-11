@@ -50,7 +50,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::checkThatTheUserIsLoggedOut();
 
         // We should have received an email
-        $verifyEmailUrl = $this->assertVerificationEmailSentGetUrl();
+        $verifyEmailUrl = $this->assertSingleEmailSentWithLinkGetUrl('verify-email');
 
         // Emulate "clicking" the email link
         self::$client->request('GET', $verifyEmailUrl);
@@ -75,7 +75,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
             '_username' => $testingEmail,
             '_password' => $testingPassword,
         ]);
-        self::checkThatTheUserIsLoggedIn(email: $testingEmail);
+        self::checkThatTheUserIsLoggedInByNavigatingToUserMain(email: $testingEmail);
 
         // Creator interface should be available
         self::assertSelectorTextContains('a[href*=iu_form]', 'Update your studio information');
@@ -90,17 +90,10 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // Gets redirected to the login form
         self::$client->followRedirect();
-        self::assertStringEndsWith('/login', self::$client->getCrawler()->getUri() ?? '');
+        self::assertPageUriEndsWith('/login');
 
         // Submit wrong login data
-        self::$client->submitForm('Sign in', [
-            '_username' => self::DEFAULT_CREATOR_EMAIL,
-            '_password' => 'oops',
-        ]);
-        self::$client->followRedirect();
-
-        // We are still on the login page
-        self::assertStringEndsWith('/login', self::$client->getCrawler()->getUri() ?? '');
+        self::beingOnLoginPageFailLogin(self::DEFAULT_CREATOR_EMAIL, 'oops');
 
         // Now submit the right password
         self::submitValidForm('Sign in', [
@@ -109,21 +102,112 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         ]);
 
         // We get redirected to the initially requested page
-        self::assertStringEndsWith('/user/iu_form/start', self::$client->getCrawler()->getUri() ?? '');
+        self::assertPageUriEndsWith('/user/iu_form/start');
     }
 
     public function testRegisteringSameEmailDifferentCase(): void
     {
+        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
+        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+        $differentPassword = 'a-different-password';
+
+        self::haveACreatorUser();
+
+        // We go through registration
+        self::$client->request('GET', '/register');
+        self::assertResponseStatusCodeIs(200);
+        self::submitValidForm('Register', [
+            'registration_form[email]' => $emailWrongCase,
+            'registration_form[newPassword][first]' => $differentPassword,
+            'registration_form[newPassword][second]' => $differentPassword,
+            $this->getCaptchaFieldName('right') => 'right',
+        ]);
+        self::assertFlashShown('success', 'Confirmation email has been sent. Please check your inbox and SPAM folders in a few minutes.');
+
+        // Email recommending password reset
+        // We can login using the DEFAULT password and the "new" login
+
         self::markTestIncomplete(); // TODO
     }
 
     public function testLoggingInDifferentEmailCase(): void
     {
+        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
+        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+
+        self::haveACreatorUser();
+
+        // Check logging in using wrong case email
+        self::$client->request('GET', '/login');
+        self::submitValidForm('Sign in', [
+            '_username' => $emailWrongCase,
+            '_password' => self::DEFAULT_TEST_PASSWORD,
+        ]);
+
+        // Should be logged in, displaying the DB-registered email
+        self::checkThatTheUserIsLoggedInByNavigatingToUserMain(email: self::DEFAULT_CREATOR_EMAIL);
+    }
+
+    public function testPasswordReset(): void
+    {
+        self::haveACreatorUser();
+
+        // Navigate to the password reset page
+        self::$client->request('GET', '/reset-password');
+
+        // Fill the form
+        self::submitValidForm('Send password reset email', [
+            'reset_password_request_form[email]' => self::DEFAULT_CREATOR_EMAIL,
+            $this->getCaptchaFieldName('right') => 'right',
+        ]);
+
+        // Check for email sending confirmation message
+        self::assertSelectorTextSame('h1', 'Password reset email sent');
+
+        // Simulate clicking on the link in the email
+        $passwordResetUrl = $this->assertSingleEmailSentWithLinkGetUrl('/reset-password/reset/');
+        self::$client->request('GET', $passwordResetUrl);
+        self::$client->followRedirect(); // Redirection "hiding" the token in the session
+
+        // We should have the password reset form shown
+        self::assertSelectorTextSame('h1', 'Set your new password');
+
+        // Fill the new password
+        $newPassword = 'new-password-1234';
+        self::submitValidForm('Set password', [
+            'reset_password_form[newPassword][first]' => $newPassword,
+            'reset_password_form[newPassword][second]' => $newPassword,
+        ]);
+
+        // Should have been redirected to the login page
+        self::assertPageUriEndsWith('/login');
+
+        // Confirmation should be shown
+        self::assertFlashShown('success', 'Your password has been changed.');
+
+        // Try login using the old password
+        self::beingOnLoginPageFailLogin(self::DEFAULT_CREATOR_EMAIL, self::DEFAULT_TEST_PASSWORD);
+
+        self::submitValidForm('Sign in', [
+            // Username should have been remembered
+            '_password' => $newPassword,
+        ]);
+
+        self::checkThatTheUserIsLoggedInByNavigatingToUserMain(self::DEFAULT_CREATOR_EMAIL);
+    }
+
+    public function testPasswordResetExistingAndWrongEmailsShowSameMessage(): void
+    {
+        self::haveACreatorUser();
         self::markTestIncomplete(); // TODO
     }
 
     public function testPasswordResetDifferentEmailCase(): void
     {
+        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
+        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+
+        self::haveACreatorUser();
         self::markTestIncomplete(); // TODO
     }
 
@@ -140,7 +224,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::assertSelectorTextSame('h1', 'Sign in');
     }
 
-    private static function checkThatTheUserIsLoggedIn(string $email): void
+    private static function checkThatTheUserIsLoggedInByNavigatingToUserMain(string $email): void
     {
         self::$client->request('GET', '/user/main');
 
@@ -163,18 +247,35 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         }, $user->getRoles());
     }
 
-    private function assertVerificationEmailSentGetUrl(): string
+    private function assertSingleEmailSentWithLinkGetUrl(string $urlPart): string
     {
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
         self::assertInstanceOf(TemplatedEmail::class, $email);
         $text = $email->getTextBody();
         self::assertIsString($text);
-        $match = Regex::match('#^[^\n ]+verify-email[^\n ]+$#m', $text);
+        $match = Regex::match('#^[^\n ]+'.preg_quote($urlPart, '#').'[^\n ]+$#m', $text);
         self::assertTrue($match->matched);
         $verifyEmailUrl = $match->matches[0];
         self::assertIsString($verifyEmailUrl);
 
         return $verifyEmailUrl;
+    }
+
+    private static function beingOnLoginPageFailLogin(string $email, string $wrongPassword): void
+    {
+        self::$client->submitForm('Sign in', [
+            '_username' => $email,
+            '_password' => $wrongPassword,
+        ]);
+        self::$client->followRedirect();
+
+        // We are still on the login page
+        self::assertPageUriEndsWith('/login');
+    }
+
+    private static function assertPageUriEndsWith(string $suffix): void
+    {
+        self::assertStringEndsWith($suffix, self::$client->getCrawler()->getUri() ?? '');
     }
 }
