@@ -70,7 +70,6 @@ class SchemaFixerTest extends TestCase
         'URL_THE_DEALERS_DEN' => '',
         'URL_OTHER_SHOP' => '',
         'URL_QUEUE' => '',
-        'URL_SCRITCH' => '',
         'URL_FURTRACK' => '',
         'URL_PHOTOS' => [],
         'URL_MINIATURES' => [],

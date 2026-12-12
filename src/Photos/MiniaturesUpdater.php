@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Photos;
 
 use App\Photos\MiniatureUrlResolver\FurtrackMiniatureUrlResolver;
-use App\Photos\MiniatureUrlResolver\ScritchMiniatureUrlResolver;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\Web\Url\Url;
 use Psr\Log\LoggerInterface;
@@ -15,7 +14,6 @@ class MiniaturesUpdater
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly FurtrackMiniatureUrlResolver $furtrackResolver,
-        private readonly ScritchMiniatureUrlResolver $scritchResolver,
     ) {
     }
 
@@ -75,10 +73,6 @@ class MiniaturesUpdater
             return $this->furtrackResolver->getMiniatureUrl($photoUrl);
         }
 
-        if ($this->scritchResolver->supports($photoUrl->getUrl())) {
-            return $this->scritchResolver->getMiniatureUrl($photoUrl);
-        }
-
         throw new MiniaturesUpdateException("Unsupported URL: {$photoUrl->getUrl()}.");
     }
 
@@ -87,9 +81,6 @@ class MiniaturesUpdater
      */
     public function supportsAll(array $photoUrls): bool
     {
-        return array_all($photoUrls,
-            fn (Url $url) => $this->furtrackResolver->supports($url->getUrl())
-            || $this->scritchResolver->supports($url->getUrl()),
-        );
+        return array_all($photoUrls, fn (Url $url) => $this->furtrackResolver->supports($url->getUrl()));
     }
 }

@@ -29,7 +29,6 @@ final class UrlRemovalService
         Field::URL_MINIATURES,
         Field::URL_OTHER,
         Field::URL_PHOTOS,
-        Field::URL_SCRITCH,
     ];
 
     public function __construct(

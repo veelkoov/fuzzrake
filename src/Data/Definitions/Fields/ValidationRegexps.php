@@ -21,7 +21,6 @@ final class ValidationRegexps
     /* FIXME: Allow custom-domain exceptions. Improve URL validation regexps #79 */
     public const string TUMBLR_URL = '~^((https://[^.]+\.tumblr\.com/)|(https://www\.tumblr\.com/[^/?]+)|(https://pupdates.matrices.net/))?$~n';
     public const string TWITTER_URL = '~^(https://twitter\.com/[^/]+)?$~n';
-    public const string SCRITCH_URL = '~^(https://scritch\.es/(makers/)?[-a-zA-Z0-9]+)?$~n';
     public const string FURTRACK_URL = '~^(https://www\.furtrack\.com/(index/maker:|user/)[a-zA-Z0-9_]+)?$~n';
     public const string TIKTOK_URL = '~^https://www\.tiktok\.com/@[a-z0-9_.]+$~n';
     public const string BLUESKY_URL = '~^https://bsky\.app/profile/[^/?#]+$~n';
@@ -47,7 +46,7 @@ final class ValidationRegexps
 
     /* TODO: Improve URL validation regexps #79 */
     public const string GENERIC_URL_LIST = '~^(https?://[^/]+/.*(\nhttps?://[^/]+/.*)*)?$~n';
-    public const string PHOTO_URL_LIST = '~^((https://scritch\.es/pictures/[-a-f0-9]{36}|https://www\.furtrack\.com/p/\d+)(\n(https://scritch\.es/pictures/[-a-f0-9]{36}|https://www\.furtrack\.com/p/\d+)){0,4})?$~n';
+    public const string PHOTO_URL_LIST = '~^((https://www\.furtrack\.com/p/\d+)(\n(https://www\.furtrack\.com/p/\d+)){0,4})?$~n';
     /* TODO: Improve URL validation regexps #79 */
     public const string MINIATURE_URL_LIST = '~.?~n';
 }

@@ -186,9 +186,6 @@ enum Field: string // Backing by strings gives free ::from() and ::tryFrom()
     #[Props('queueUrl', validationRegex: V::GENERIC_URL)]
     case URL_QUEUE = 'URL_QUEUE';
 
-    #[Props('scritchUrl', validationRegex: V::SCRITCH_URL)]
-    case URL_SCRITCH = 'URL_SCRITCH';
-
     #[Props('furtrackUrl', validationRegex: V::FURTRACK_URL)]
     case URL_FURTRACK = 'URL_FURTRACK';
 
