@@ -62,4 +62,14 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         // @phpstan-ignore argument.type (count checked above)
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
     }
+
+    public function testSendPasswordResetEmailNotRegisteredMessage(): void
+    {
+        self::$subject->sendPasswordResetEmailNotRegisteredMessage('email@example.com');
+
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+        // @phpstan-ignore argument.type (count checked above)
+        self::assertEmailAddressContains($email, 'To', 'email@example.com');
+    }
 }

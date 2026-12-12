@@ -157,6 +157,7 @@ class ResetPasswordController extends AbstractController
 
         // Do not reveal whether a user account was found or not.
         if (null === $user) {
+            $mailer->sendPasswordResetEmailNotRegisteredMessage($typedEmail);
             $this->logger->info('Password reset requested for non-registered email.', ['email' => Email::obfuscate($typedEmail)]);
 
             return $this->redirectToRoute('rt_user_password_reset_email_sent');

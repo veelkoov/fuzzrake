@@ -12,8 +12,10 @@ use App\Tests\TestUtils\Cases\Traits\MessageBusTrait;
 use Composer\Pcre\Regex;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Medium;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
+#[Medium]
 class AccountManagementTest extends FuzzrakeWebTestCase
 {
     use MessageBusTrait;
@@ -51,7 +53,9 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::checkThatTheUserIsLoggedOut();
 
         // We should have received an email
-        $verifyEmailUrl = $this->assertSingleEmailSentWithLinkGetUrl('verify-email');
+        self::assertQueuedEmailCount(1);
+        $verifyEmailUrl = $this->assertEmailHasLinkGetUrl(0,
+            'Please confirm your email address by clicking the following link', 'verify-email');
 
         // Emulate "clicking" the email link
         self::$client->request('GET', $verifyEmailUrl);
@@ -175,7 +179,9 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::assertSelectorTextSame('h1', 'Password reset email sent');
 
         // Simulate clicking on the link in the email
-        $passwordResetUrl = $this->assertSingleEmailSentWithLinkGetUrl('/reset-password/reset/');
+        self::assertQueuedEmailCount(1);
+        $passwordResetUrl = $this->assertEmailHasLinkGetUrl(0,
+            'To reset your password, please visit the following link', '/reset-password/reset/');
         self::$client->request('GET', $passwordResetUrl);
         self::$client->followRedirect(); // Redirection "hiding" the token in the session
 
@@ -224,8 +230,9 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         $pageTextRightEmail = self::$client->getCrawler()->text();
 
         // We should have gotten an email, skip returned value
-        $this->assertSingleEmailSentWithLinkGetUrl('/reset-password/reset/');
-        self::clearQueues();
+        self::assertQueuedEmailCount(1);
+        $this->assertEmailHasLinkGetUrl(0,
+            'To reset your password, please visit the following link', '/reset-password/reset/');
 
         // Navigate to the password reset page again
         self::$client->request('GET', '/reset-password');
@@ -239,11 +246,13 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::assertSelectorTextSame('h1', 'Password reset email sent');
         $pageTextWrongEmail = self::$client->getCrawler()->text();
 
+        // An email informing about lack of the account should've been sent
+        self::assertQueuedEmailCount(2);
+        $this->assertEmailHasLinkGetUrl(1,
+            'A password reset has been requested, however this email is not registered', '/contact');
+
         // Page contents should not allow to differentiate if email is registered
         self::assertSame($pageTextRightEmail, $pageTextWrongEmail);
-
-        // There should not be an email TODO: What about "this email is not registered" helpful message?
-        self::fzrkAssertNoQueuedMessages();
     }
 
     private function checkThatTheUserIsLoggedOut(): void
@@ -282,14 +291,16 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         }, $user->getRoles());
     }
 
-    private function assertSingleEmailSentWithLinkGetUrl(string $urlPart): string
+    private function assertEmailHasLinkGetUrl(int $emailIndex, string $assertHasSubstring, string $urlPart): string
     {
-        self::assertQueuedEmailCount(1);
-        $email = self::getMailerMessage(0);
+        $email = self::getMailerMessage($emailIndex);
         self::assertInstanceOf(TemplatedEmail::class, $email);
+
         $text = $email->getTextBody();
         self::assertIsString($text);
-        $match = Regex::match('#^[^\n ]+'.preg_quote($urlPart, '#').'[^\n ]+$#m', $text);
+        self::assertStringContainsString($assertHasSubstring, $text);
+
+        $match = Regex::match('#^[^\n ]+'.preg_quote($urlPart, '#').'[^\n ]*$#m', $text);
         self::assertTrue($match->matched);
         $verifyEmailUrl = $match->matches[0];
         self::assertIsString($verifyEmailUrl);

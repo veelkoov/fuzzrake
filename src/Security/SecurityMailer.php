@@ -26,7 +26,7 @@ class SecurityMailer
                 ->textTemplate('emails/email_changed.txt.twig')
                 ->context([
                     'new_email' => $newEmail,
-                ]),
+                ])
         );
     }
 
@@ -55,7 +55,17 @@ class SecurityMailer
                 ->textTemplate('emails/password_reset.txt.twig')
                 ->context([
                     'reset_token' => $resetToken,
-                ]),
+                ])
+        );
+    }
+
+    public function sendPasswordResetEmailNotRegisteredMessage(string $email): void
+    {
+        $this->emailService->sendRaw(
+            new TemplatedEmail()
+                ->to($email)
+                ->subject('getfursu.it - Your password reset request')
+                ->textTemplate('emails/reset_password_email_non_registered.txt.twig')
         );
     }
 }
