@@ -12,7 +12,6 @@ use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @extends ServiceEntityRepository<User>
@@ -40,8 +39,9 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     #[Override]
-    public function loadUserByIdentifier(string $identifier): ?UserInterface
+    public function loadUserByIdentifier(string $identifier): ?User
     {
+        // @phpstan-ignore return.type (I don't know how to fix this?)
         return $this->createQueryBuilder('u')
             ->where('LOWER(u.email) = :email') // grep-code-username-is-email
             ->setParameter('email', mb_strtolower($identifier))

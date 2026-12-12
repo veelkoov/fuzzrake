@@ -108,8 +108,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
     public function testRegisteringSameEmailDifferentCase(): void
     {
-        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
-        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+        $emailWrongCase = self::getDefaultCreatorEmailWrongCase();
         $differentPassword = 'a-different-password';
 
         self::haveACreatorUser();
@@ -133,8 +132,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
     public function testLoggingInDifferentEmailCase(): void
     {
-        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
-        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+        $emailWrongCase = self::getDefaultCreatorEmailWrongCase();
 
         self::haveACreatorUser();
 
@@ -151,8 +149,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
     public static function passwordResetDataProvider(): iterable
     {
-        $emailWrongCase = strtoupper(self::DEFAULT_CREATOR_EMAIL);
-        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $emailWrongCase, 'Sanity check failed.');
+        $emailWrongCase = self::getDefaultCreatorEmailWrongCase();
 
         return [
             'Matching case' => [self::DEFAULT_CREATOR_EMAIL],
@@ -212,7 +209,41 @@ class AccountManagementTest extends FuzzrakeWebTestCase
     public function testPasswordResetExistingAndWrongEmailsShowSameMessage(): void
     {
         self::haveACreatorUser();
-        self::markTestIncomplete(); // TODO
+
+        // Navigate to the password reset page
+        self::$client->request('GET', '/reset-password');
+
+        // Fill the form using existing email
+        self::submitValidForm('Send password reset email', [
+            'reset_password_request_form[email]' => self::DEFAULT_CREATOR_EMAIL,
+            $this->getCaptchaFieldName('right') => 'right',
+        ]);
+
+        // Check for email sending confirmation message
+        self::assertSelectorTextSame('h1', 'Password reset email sent');
+        $pageTextRightEmail = self::$client->getCrawler()->text();
+
+        // We should have gotten an email, skip returned value
+        $this->assertSingleEmailSentWithLinkGetUrl('/reset-password/reset/');
+        self::clearQueues();
+
+        // Navigate to the password reset page again
+        self::$client->request('GET', '/reset-password');
+
+        // Fill the form using wrong email
+        self::submitValidForm('Send password reset email', [
+            'reset_password_request_form[email]' => 'this-account-does-not-exist@example.com',
+        ]);
+
+        // Check for email sending confirmation message
+        self::assertSelectorTextSame('h1', 'Password reset email sent');
+        $pageTextWrongEmail = self::$client->getCrawler()->text();
+
+        // Page contents should not allow to differentiate if email is registered
+        self::assertSame($pageTextRightEmail, $pageTextWrongEmail);
+
+        // There should not be an email TODO: What about "this email is not registered" helpful message?
+        self::fzrkAssertNoQueuedMessages();
     }
 
     private function checkThatTheUserIsLoggedOut(): void
@@ -278,8 +309,18 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::assertPageUriEndsWith('/login');
     }
 
+    /** @param non-empty-string $suffix */
     private static function assertPageUriEndsWith(string $suffix): void
     {
         self::assertStringEndsWith($suffix, self::$client->getCrawler()->getUri() ?? '');
+    }
+
+    private static function getDefaultCreatorEmailWrongCase(): string
+    {
+        $result = strtoupper(self::DEFAULT_CREATOR_EMAIL);
+        // @phpstan-ignore staticMethod.alreadyNarrowedType (Sanity check)
+        self::assertNotSame(self::DEFAULT_CREATOR_EMAIL, $result, 'Sanity check failed.');
+
+        return $result;
     }
 }
