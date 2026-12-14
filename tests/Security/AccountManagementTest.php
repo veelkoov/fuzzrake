@@ -250,17 +250,18 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::$client->request('GET', '/reset-password');
 
         // Fill the form using wrong email
+        $nonExistentEmail = 'this-account-does-not-exist@example.com';
         self::submitValidForm('Send password reset email', [
-            'reset_password_request_form[email]' => 'this-account-does-not-exist@example.com',
+            'reset_password_request_form[email]' => $nonExistentEmail,
         ]);
 
         // Check for email sending confirmation message
         self::assertSelectorTextSame('h1', 'Password reset email sent');
         $pageTextWrongEmail = self::$client->getCrawler()->text();
 
-        // An email informing about lack of the account should've been sent
+        // An email informing about lack of the account should've been sent, we had two now
         self::assertQueuedEmailCount(2);
-        $this->assertEmailHasLinkGetUrl(1, self::DEFAULT_CREATOR_EMAIL,
+        $this->assertEmailHasLinkGetUrl(1, $nonExistentEmail,
             'A password reset has been requested, however this email is not registered', '/contact');
 
         // Page contents should not allow to differentiate if email is registered
