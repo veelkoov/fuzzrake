@@ -20,7 +20,9 @@ trait UsersTrait
 {
     use ContainerTrait;
 
-    private const string DEFAULT_TEST_PASSWORD = 'abcdef1234567890';
+    protected const string DEFAULT_TEST_PASSWORD = 'abcdef1234567890';
+    protected const string DEFAULT_CREATOR_EMAIL = 'creator@example.com';
+
     private static ?User $adminUser;
     private static ?User $creatorUser;
     /** @var list<User> */
@@ -54,7 +56,7 @@ trait UsersTrait
     protected static function haveACreatorUser(): void
     {
         $user = new User()
-            ->setEmail('creator@example.com')
+            ->setEmail(self::DEFAULT_CREATOR_EMAIL)
             ->addRole(Role::CREATOR)
             ->addRole(Role::VERIFIED)
             ->setContactPermit(null);

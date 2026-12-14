@@ -37,8 +37,38 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'old-email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'If you did not want that change or in case of any issues please contact the site administration:');
+    }
+
+    public function testSendRegistrationConfirmationEmail(): void
+    {
+        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
+        self::$subject->sendRegistrationConfirmationEmail(self::$user, $signatureComponents);
+
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'Please confirm your email address by clicking the following link:');
+    }
+
+    public function testSendRegistrationEmailExistsAlready(): void
+    {
+        self::$subject->sendRegistrationEmailExistsAlready(self::$user);
+
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'Account registration for this email has been requested, however this email is already registered');
     }
 
     public function testSendPasswordResetLink(): void
@@ -48,18 +78,23 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'To reset your password, please visit the following link:');
     }
 
-    public function testSendConfirmationEmail(): void
+    public function testSendPasswordResetEmailNotRegisteredMessage(): void
     {
-        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
-        self::$subject->sendConfirmationEmail(self::$user, $signatureComponents);
+        self::$subject->sendPasswordResetEmailNotRegisteredMessage('email@example.com');
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'A password reset has been requested, however this email is not registered');
     }
 }

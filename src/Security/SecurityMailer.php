@@ -26,11 +26,11 @@ class SecurityMailer
                 ->textTemplate('emails/email_changed.txt.twig')
                 ->context([
                     'new_email' => $newEmail,
-                ]),
+                ])
         );
     }
 
-    public function sendConfirmationEmail(User $user, VerifyEmailSignatureComponents $signatureComponents): void
+    public function sendRegistrationConfirmationEmail(User $user, VerifyEmailSignatureComponents $signatureComponents): void
     {
         $email = new TemplatedEmail()
             ->to($user->getEmail())
@@ -46,6 +46,16 @@ class SecurityMailer
         $this->emailService->sendRaw($email);
     }
 
+    public function sendRegistrationEmailExistsAlready(User $existingUser): void
+    {
+        $this->emailService->sendRaw(
+            new TemplatedEmail()
+                ->to($existingUser->getEmail())
+                ->subject('getfursu.it - Registration request')
+                ->textTemplate('emails/registration_email_exists_already.txt.twig')
+        );
+    }
+
     public function sendPasswordResetLink(User $user, ResetPasswordToken $resetToken): void
     {
         $this->emailService->sendRaw(
@@ -55,7 +65,17 @@ class SecurityMailer
                 ->textTemplate('emails/password_reset.txt.twig')
                 ->context([
                     'reset_token' => $resetToken,
-                ]),
+                ])
+        );
+    }
+
+    public function sendPasswordResetEmailNotRegisteredMessage(string $email): void
+    {
+        $this->emailService->sendRaw(
+            new TemplatedEmail()
+                ->to($email)
+                ->subject('getfursu.it - Your password reset request')
+                ->textTemplate('emails/reset_password_email_non_registered.txt.twig')
         );
     }
 }
