@@ -54,7 +54,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // We should have received an email
         self::assertQueuedEmailCount(1);
-        $verifyEmailUrl = $this->assertEmailHasLinkGetUrl(0,
+        $verifyEmailUrl = $this->assertEmailHasLinkGetUrl(0, $testingEmail,
             'Please confirm your email address by clicking the following link', 'verify-email');
 
         // Emulate "clicking" the email link
@@ -133,7 +133,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // We should have received the right information through email
         self::assertQueuedEmailCount(1);
-        self::assertEmailHasLinkGetUrl(0,
+        self::assertEmailHasLinkGetUrl(0, self::DEFAULT_CREATOR_EMAIL,
             'registration for this email has been requested, however this email is already registered',
             '/reset-password');
 
@@ -192,7 +192,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // Simulate clicking on the link in the email
         self::assertQueuedEmailCount(1);
-        $passwordResetUrl = $this->assertEmailHasLinkGetUrl(0,
+        $passwordResetUrl = $this->assertEmailHasLinkGetUrl(0, self::DEFAULT_CREATOR_EMAIL,
             'To reset your password, please visit the following link', '/reset-password/reset/');
         self::$client->request('GET', $passwordResetUrl);
         self::$client->followRedirect(); // Redirection "hiding" the token in the session
@@ -243,7 +243,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // We should have gotten an email, skip returned value
         self::assertQueuedEmailCount(1);
-        $this->assertEmailHasLinkGetUrl(0,
+        $this->assertEmailHasLinkGetUrl(0, self::DEFAULT_CREATOR_EMAIL,
             'To reset your password, please visit the following link', '/reset-password/reset/');
 
         // Navigate to the password reset page again
@@ -260,7 +260,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
         // An email informing about lack of the account should've been sent
         self::assertQueuedEmailCount(2);
-        $this->assertEmailHasLinkGetUrl(1,
+        $this->assertEmailHasLinkGetUrl(1, self::DEFAULT_CREATOR_EMAIL,
             'A password reset has been requested, however this email is not registered', '/contact');
 
         // Page contents should not allow to differentiate if email is registered
@@ -303,10 +303,12 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         }, $user->getRoles());
     }
 
-    private function assertEmailHasLinkGetUrl(int $emailIndex, string $assertHasSubstring, string $urlPart): string
+    private function assertEmailHasLinkGetUrl(int $emailIndex, string $assertTo, string $assertHasSubstring, string $urlPart): string
     {
         $email = self::getMailerMessage($emailIndex);
         self::assertInstanceOf(TemplatedEmail::class, $email);
+
+        self::assertEmailHeaderSame($email, 'To', $assertTo);
 
         $text = $email->getTextBody();
         self::assertIsString($text);
