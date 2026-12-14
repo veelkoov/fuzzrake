@@ -128,6 +128,10 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         ]);
         self::assertFlashShown('success', 'An email has been sent to you. Please check your inbox and SPAM folders in a few minutes.');
 
+        // After "registering" we are obviously still logged out
+        self::checkThatTheUserIsLoggedOut();
+
+        // We should have received the right information through email
         self::assertQueuedEmailCount(1);
         self::assertEmailHasLinkGetUrl(0,
             'registration for this email has been requested, however this email is already registered',
