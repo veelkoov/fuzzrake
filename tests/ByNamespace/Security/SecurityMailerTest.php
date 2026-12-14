@@ -37,8 +37,35 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'old-email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+    }
+
+    public function testSendRegistrationConfirmationEmail(): void
+    {
+        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
+        self::$subject->sendRegistrationConfirmationEmail(self::$user, $signatureComponents);
+
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
+    }
+
+    public function testSendRegistrationEmailExistsAlready(): void
+    {
+        self::$subject->sendRegistrationEmailExistsAlready(self::$user);
+
+        self::assertQueuedEmailCount(1);
+        $email = self::getMailerMessage(0);
+
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
     }
 
     public function testSendPasswordResetLink(): void
@@ -48,19 +75,10 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
-        self::assertEmailAddressContains($email, 'To', 'email@example.com');
-    }
 
-    public function testSendConfirmationEmail(): void
-    {
-        $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
-        self::$subject->sendRegistrationConfirmationEmail(self::$user, $signatureComponents);
-
-        self::assertQueuedEmailCount(1);
-        $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
     }
 
     public function testSendPasswordResetEmailNotRegisteredMessage(): void
@@ -69,7 +87,9 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);
-        // @phpstan-ignore argument.type (count checked above)
+
+        self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
+        self::assertEmailTextBodyContains($email, '/contact');
     }
 }
