@@ -41,6 +41,7 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'old-email@example.com');
         self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'If you did not want that change or in case of any issues please contact the site administration:');
     }
 
     public function testSendRegistrationConfirmationEmail(): void
@@ -54,6 +55,7 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
         self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'Please confirm your email address by clicking the following link:');
     }
 
     public function testSendRegistrationEmailExistsAlready(): void
@@ -66,6 +68,7 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
         self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'Account registration for this email has been requested, however this email is already registered');
     }
 
     public function testSendPasswordResetLink(): void
@@ -79,6 +82,7 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
         self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'To reset your password, please visit the following link:');
     }
 
     public function testSendPasswordResetEmailNotRegisteredMessage(): void
@@ -91,5 +95,6 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'email@example.com');
         self::assertEmailTextBodyContains($email, '/contact');
+        self::assertEmailTextBodyContains($email, 'A password reset has been requested, however this email is not registered');
     }
 }
