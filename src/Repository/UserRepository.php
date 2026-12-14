@@ -41,7 +41,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     #[Override]
     public function loadUserByIdentifier(string $identifier): ?User
     {
-        // @phpstan-ignore return.type (I don't know how to fix this?)
+        // @phpstan-ignore return.type (Lack of skill to fix this)
         return $this->createQueryBuilder('u')
             ->where('LOWER(u.email) = :email') // grep-code-username-is-email
             ->setParameter('email', mb_strtolower($identifier))
