@@ -167,11 +167,9 @@ class AccountManagementTest extends FuzzrakeWebTestCase
 
     public static function passwordResetDataProvider(): iterable
     {
-        $emailWrongCase = self::getDefaultCreatorEmailWrongCase();
-
         return [
             'Matching case' => [self::DEFAULT_CREATOR_EMAIL],
-            'Different case' =>[$emailWrongCase],
+            'Different case' =>[self::getDefaultCreatorEmailWrongCase()],
         ];
     }
 
