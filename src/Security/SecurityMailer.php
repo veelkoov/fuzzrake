@@ -46,11 +46,11 @@ class SecurityMailer
         $this->emailService->sendRaw($email);
     }
 
-    public function sendRegistrationEmailExistsAlready(string $email): void
+    public function sendRegistrationEmailExistsAlready(User $existingUser): void
     {
         $this->emailService->sendRaw(
             new TemplatedEmail()
-                ->to($email)
+                ->to($existingUser->getEmail())
                 ->subject('getfursu.it - Registration request')
                 ->textTemplate('emails/registration_email_exists_already.txt.twig')
         );

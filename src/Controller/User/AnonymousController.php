@@ -13,6 +13,7 @@ use App\Security\Email;
 use App\Security\EmailVerifier;
 use App\Security\Role;
 use App\Security\SecurityMailer;
+use App\Utils\StrUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -90,11 +91,12 @@ class AnonymousController extends AbstractController
             $this->emailVerifier->sendEmailConfirmation($user);
             $this->logger->info('User registered.', ['user ID' => $user->getId(), 'email' => Email::obfuscate($user)]);
         } else {
-            $mailer->sendRegistrationEmailExistsAlready($userData->email);
+            $mailer->sendRegistrationEmailExistsAlready($existingUser);
             $this->logger->info('User requested registration for an email already registered.', [
                 'user ID' => $existingUser->getId(),
                 'user email' => Email::obfuscate($existingUser),
                 'email requested' => Email::obfuscate($userData->email),
+                'same email' => StrUtils::asStr($existingUser->getEmail() === $userData->email),
             ]);
         }
 
