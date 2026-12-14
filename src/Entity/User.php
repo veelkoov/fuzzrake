@@ -21,6 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Table(name: 'users')]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, HasEmailGetter, Stringable
 {
     #[ORM\Id]
@@ -32,7 +33,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, HasEmai
     private string $nickname = '';
 
     #[Assert\NotBlank(message: 'Please enter your email.'), Assert\Length(max: 256), Assert\Email] // grep-code-email-constraints
-    #[ORM\Column(type: Types::TEXT, unique: true)]
+    #[ORM\Column(type: Types::TEXT)]
     private string $email = ''; // grep-code-username-is-email
 
     /**
