@@ -188,7 +188,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         ]);
 
         // Check for email sending confirmation message
-        self::assertSelectorTextSame('h1', 'Password reset email sent');
+        self::assertSelectorTextSame('h1', 'Password reset - check email');
 
         // Simulate clicking on the link in the email
         self::assertQueuedEmailCount(1);
@@ -238,7 +238,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         ]);
 
         // Check for email sending confirmation message
-        self::assertSelectorTextSame('h1', 'Password reset email sent');
+        self::assertSelectorTextSame('h1', 'Password reset - check email');
         $pageTextRightEmail = self::$client->getCrawler()->text();
 
         // We should have gotten an email, skip returned value
@@ -256,7 +256,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         ]);
 
         // Check for email sending confirmation message
-        self::assertSelectorTextSame('h1', 'Password reset email sent');
+        self::assertSelectorTextSame('h1', 'Password reset - check email');
         $pageTextWrongEmail = self::$client->getCrawler()->text();
 
         // An email informing about lack of the account should've been sent, we had two now
