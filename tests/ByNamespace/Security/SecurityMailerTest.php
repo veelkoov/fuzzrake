@@ -55,7 +55,7 @@ class SecurityMailerTest extends FuzzrakeKernelTestCase
     public function testSendConfirmationEmail(): void
     {
         $signatureComponents = new VerifyEmailSignatureComponents(UtcClock::now(), 'https://example.com', UtcClock::time());
-        self::$subject->sendConfirmationEmail(self::$user, $signatureComponents);
+        self::$subject->sendRegistrationConfirmationEmail(self::$user, $signatureComponents);
 
         self::assertQueuedEmailCount(1);
         $email = self::getMailerMessage(0);

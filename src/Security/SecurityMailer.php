@@ -30,7 +30,7 @@ class SecurityMailer
         );
     }
 
-    public function sendConfirmationEmail(User $user, VerifyEmailSignatureComponents $signatureComponents): void
+    public function sendRegistrationConfirmationEmail(User $user, VerifyEmailSignatureComponents $signatureComponents): void
     {
         $email = new TemplatedEmail()
             ->to($user->getEmail())
@@ -44,6 +44,16 @@ class SecurityMailer
         $email->context($context);
 
         $this->emailService->sendRaw($email);
+    }
+
+    public function sendRegistrationEmailExistsAlready(string $email): void
+    {
+        $this->emailService->sendRaw(
+            new TemplatedEmail()
+                ->to($email)
+                ->subject('getfursu.it - Registration request')
+                ->textTemplate('emails/registration_email_exists_already.txt.twig')
+        );
     }
 
     public function sendPasswordResetLink(User $user, ResetPasswordToken $resetToken): void

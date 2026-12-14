@@ -40,7 +40,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
             'registration_form[newPassword][second]' => $testingPassword,
             $this->getCaptchaFieldName('right') => 'right',
         ]);
-        self::assertFlashShown('success', 'Confirmation email has been sent. Please check your inbox and SPAM folders in a few minutes.');
+        self::assertFlashShown('success', 'An email has been sent to you. Please check your inbox and SPAM folders in a few minutes.');
 
         // Verify the user actually got created in the DB
         $createdUser = $this->retrieveTheUserFromDB($testingEmail);
@@ -126,12 +126,22 @@ class AccountManagementTest extends FuzzrakeWebTestCase
             'registration_form[newPassword][second]' => $differentPassword,
             $this->getCaptchaFieldName('right') => 'right',
         ]);
-        self::assertFlashShown('success', 'Confirmation email has been sent. Please check your inbox and SPAM folders in a few minutes.');
+        self::assertFlashShown('success', 'An email has been sent to you. Please check your inbox and SPAM folders in a few minutes.');
 
-        // Email recommending password reset
-        // We can login using the DEFAULT password and the "new" login
+        self::assertQueuedEmailCount(1);
+        self::assertEmailHasLinkGetUrl(0,
+            'registration for this email has been requested, however this email is already registered',
+            '/reset-password');
 
-        self::markTestIncomplete(); // TODO
+        // We can log in using the DEFAULT password and the wrong-case email
+        self::$client->request('GET', '/login');
+        self::submitValidForm('Sign in', [
+            '_username' => $emailWrongCase,
+            '_password' => self::DEFAULT_TEST_PASSWORD,
+        ]);
+
+        // Should be logged in, displaying the DB-registered email
+        self::checkThatTheUserIsLoggedInByNavigatingToUserMain(email: self::DEFAULT_CREATOR_EMAIL);
     }
 
     public function testLoggingInDifferentEmailCase(): void
