@@ -13,6 +13,7 @@
     3. selects users by their email case-insensitively.
 
     There are obviously cases possible where users will be seriously confused. However, in these we can simply explain stuff to them, hand them a pitchfork over, and point them in the direction of the email server administrator and/or software developer.
+
 - User can log in before confirming email address (but should not be able to do anything except re-requesting the verification email). `grep-code-user-can-login-before-email-verification`
 - Current out-of-the-box login rate-limiting allows DoS-ing particular users login if email is known
 - Password/email change is simplified, less secure. There is no requirement to first confirm the email change using the old email address.
