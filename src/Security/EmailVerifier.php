@@ -30,8 +30,8 @@ class EmailVerifier
             ['id' => $user->getId()]
         );
 
-        $this->mailer->sendConfirmationEmail($user, $signatureComponents);
-        $this->logger->info('Sent email confirmation message.', ['user ID' => $user->getId()]);
+        $this->mailer->sendRegistrationConfirmationEmail($user, $signatureComponents);
+        $this->logger->info('Sent registration confirmation email.', ['user ID' => $user->getId()]);
     }
 
     /**

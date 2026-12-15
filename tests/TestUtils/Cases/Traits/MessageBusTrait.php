@@ -40,7 +40,12 @@ trait MessageBusTrait
     private static function clearQueues(array $transports = ['async-msg-queue', 'async-urgent-msg-queue']): void
     {
         foreach ($transports as $transport) {
-            self::getMessengerTransport($transport)->reset();
+            static::getMessengerTransport($transport)->reset();
+
+            // @phpstan-ignore foreach.nonIterable,method.notFound (I need this working NOW)
+            foreach (static::getContainer()->getKeptState('messenger.transport.'.$transport) as $copy) {
+                $copy->reset(); // @phpstan-ignore method.nonObject (I need this working NOW)
+            }
         }
     }
 

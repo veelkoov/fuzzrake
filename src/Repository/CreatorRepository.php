@@ -81,7 +81,7 @@ class CreatorRepository extends ServiceEntityRepository
     public function getCompleteById(int $id): Creator
     {
         try {
-            // @phpstan-ignore return.type (I don't know how to fix that)
+            // @phpstan-ignore return.type (Lack of skill to fix this)
             return $this->getCreatorsQueryBuilder()
                 ->andWhere('d_c.id = :id')
                 ->setParameter('id', $id)

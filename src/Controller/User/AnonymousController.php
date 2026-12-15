@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Controller\User;
 
 use App\Captcha\CaptchaService;
-use App\Entity\User;
+use App\Entity\User as UserE;
+use App\Form\DTO\User as UserDTO;
 use App\Form\RegistrationFormType;
 use App\Repository\UserRepository;
 use App\Security\Email;
 use App\Security\EmailVerifier;
 use App\Security\Role;
+use App\Security\SecurityMailer;
+use App\Utils\StrUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,6 +35,7 @@ class AnonymousController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly EmailVerifier $emailVerifier,
         private readonly EntityManagerInterface $entityManager,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
@@ -49,15 +53,19 @@ class AnonymousController extends AbstractController
     }
 
     #[Route('/register', name: 'rt_user_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher,
-        SessionInterface $session, CaptchaService $captchaService): Response
-    {
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $userPasswordHasher,
+        SessionInterface $session,
+        CaptchaService $captchaService,
+        SecurityMailer $mailer,
+    ): Response {
         if (null !== $this->getUser()) {
             return $this->redirectToRoute('rt_user_main');
         }
 
-        $user = new User();
-        $form = $this->createForm(RegistrationFormType::class, $user);
+        $userData = new UserDTO();
+        $form = $this->createForm(RegistrationFormType::class, $userData);
         $form->handleRequest($request);
         $captcha = $captchaService->getCaptcha($session)->handleRequest($request, $form);
 
@@ -68,24 +76,37 @@ class AnonymousController extends AbstractController
             ]);
         }
 
-        /** @var string $newPassword */
-        $newPassword = $form->get(RegistrationFormType::FLD_NEW_PASSWORD)->getData();
-        $user->setPassword($userPasswordHasher->hashPassword($user, $newPassword));
+        $existingUser = $this->userRepository->loadUserByIdentifier($userData->email);
 
-        $user->addRole(Role::CREATOR);
+        if (null === $existingUser) {
+            $user = new UserE();
+            $user
+                ->setEmail($userData->email)
+                ->setPassword($userPasswordHasher->hashPassword($user, $userData->newPassword))
+                ->addRole(Role::CREATOR);
 
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        $this->logger->info('User registered.', ['user ID' => $user->getId(), 'email' => Email::obfuscate($user)]);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
 
-        $this->emailVerifier->sendEmailConfirmation($user);
-        $this->addFlash('success', 'Confirmation email has been sent. Please check your inbox and SPAM folders in a few minutes.');
+            $this->emailVerifier->sendEmailConfirmation($user);
+            $this->logger->info('User registered.', ['user ID' => $user->getId(), 'email' => Email::obfuscate($user)]);
+        } else {
+            $mailer->sendRegistrationEmailExistsAlready($existingUser);
+            $this->logger->info('User requested registration for an email already registered.', [
+                'user ID' => $existingUser->getId(),
+                'user email' => Email::obfuscate($existingUser),
+                'email requested' => Email::obfuscate($userData->email),
+                'same email' => StrUtils::asStr($existingUser->getEmail() === $userData->email),
+            ]);
+        }
+
+        $this->addFlash('success', 'An email has been sent to you. Please check your inbox and SPAM folders in a few minutes.');
 
         return $this->redirectToRoute('rt_user_login');
     }
 
     #[Route('/verify-email', name: 'rt_user_verify_email')]
-    public function verifyEmail(Request $request, UserRepository $userRepository): Response
+    public function verifyEmail(Request $request): Response
     {
         $id = $request->query->get('id');
 
@@ -96,7 +117,7 @@ class AnonymousController extends AbstractController
             return $this->redirectToRoute('rt_user_main');
         }
 
-        $user = $userRepository->find($id);
+        $user = $this->userRepository->find($id);
 
         if (null === $user) {
             $this->logger->info('Unable to find user for email verification.', ['given ID' => $id]);
