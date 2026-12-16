@@ -45,9 +45,9 @@ final class SpecialItems
             'fas fa-question-circle', $initialValue);
     }
 
-    public static function newInactive(int $initialValue): MutableSpecialItem
+    public static function newHidden(int $initialValue): MutableSpecialItem
     {
-        return new MutableSpecialItem(Consts::FILTER_VALUE_INCLUDE_INACTIVE, 'Show', // grep-special-label-show-inactive
+        return new MutableSpecialItem(Consts::FILTER_VALUE_INCLUDE_HIDDEN, 'Show', // grep-special-label-show-hidden
             'fa fa-play-pause', $initialValue);
     }
 }

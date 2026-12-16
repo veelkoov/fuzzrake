@@ -12,7 +12,7 @@ type Filters = ReadonlyMap<string, Filter>;
 export default class FiltersManager {
   private readonly labelsToLowercase: ReadonlySet<string> = new Set<string>([
     "Unknown", // grep-special-label-unknown
-    "Show", // grep-special-label-show-inactive
+    "Show", // grep-special-label-show-hidden
     "Not tracked", // grep-special-label-not-tracked
     "Tracking issues", // grep-special-label-tracking-issues
   ]);
@@ -118,7 +118,7 @@ export default class FiltersManager {
 
   private getStatusDescription(filterName: string, selected: string[]): string {
     if (selected.length === 0) {
-      return filterName === "inactive" ? "skip" : "any";
+      return filterName === "hidden" ? "skip" : "any";
     }
 
     const allOrAny = filterName === "features" ? "all" : "any";

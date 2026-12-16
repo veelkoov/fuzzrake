@@ -145,7 +145,7 @@ class CreatorRepository extends ServiceEntityRepository
     {
         $result = $this->createQueryBuilder('d_c')
             ->select('d_c.offersPaymentPlans AS offers', 'COUNT(d_c) AS count')
-            ->where('d_c.inactiveReason = :empty')
+            ->where('d_c.hiddenReason = :empty')
             ->groupBy('d_c.offersPaymentPlans')
             ->setParameter('empty', '')
             ->getQuery()
@@ -162,7 +162,7 @@ class CreatorRepository extends ServiceEntityRepository
         $result = $this->getEntityManager()->createQuery("
             SELECT d_c.$columnName AS value, COUNT(d_c.$columnName) AS count
             FROM \\App\\Entity\\Creator AS d_c
-            WHERE d_c.inactiveReason = :empty
+            WHERE d_c.hiddenReason = :empty
             GROUP BY d_c.$columnName
             ORDER BY count
         ")
@@ -224,7 +224,7 @@ class CreatorRepository extends ServiceEntityRepository
     {
         $resultData = $this->createQueryBuilder('d_c')
             ->select('COUNT(d_c)')
-            ->where('d_c.inactiveReason = :empty')
+            ->where('d_c.hiddenReason = :empty')
             ->setParameter('empty', '')
             ->getQuery()
             ->getSingleScalarResult();
@@ -254,7 +254,7 @@ class CreatorRepository extends ServiceEntityRepository
             ->leftJoin('d_c.urls', 'd_cu')
             ->select('COUNT(DISTINCT d_c.id)')
             ->where('d_cu.type = :type')
-            ->andWhere('d_c.inactiveReason = :empty')
+            ->andWhere('d_c.hiddenReason = :empty')
             ->setParameter('type', Field::URL_COMMISSIONS->value)
             ->setParameter('empty', '')
             ->getQuery()
@@ -274,12 +274,12 @@ class CreatorRepository extends ServiceEntityRepository
         return CreatorList::wrap($entities);
     }
 
-    public function getIds(bool $includeInactive): IntVec
+    public function getIds(bool $includeHidden): IntVec
     {
         $queryBuilder = $this->createQueryBuilder('d_c')->select('d_c.id');
 
-        if (!$includeInactive) {
-            $queryBuilder->where('d_c.inactiveReason = :empty')->setParameter('empty', '');
+        if (!$includeHidden) {
+            $queryBuilder->where('d_c.hiddenReason = :empty')->setParameter('empty', '');
         }
 
         // @phpstan-ignore argument.type (I don't know how to fix that)

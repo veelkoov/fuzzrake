@@ -100,8 +100,8 @@ class Creator implements Stringable
     #[ORM\Column(type: Types::TEXT)]
     private string $notes = '';
 
-    #[ORM\Column(type: Types::TEXT)]
-    private string $inactiveReason = '';
+    #[ORM\Column(name: 'inactive_reason', type: Types::TEXT)] // TODO: Rename DB column
+    private string $hiddenReason = '';
 
     #[ORM\OneToOne(targetEntity: CreatorVolatileData::class, mappedBy: 'creator', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?CreatorVolatileData $volatileData = null;
@@ -449,14 +449,14 @@ class Creator implements Stringable
         return $this;
     }
 
-    public function getInactiveReason(): string
+    public function getHiddenReason(): string
     {
-        return $this->inactiveReason;
+        return $this->hiddenReason;
     }
 
-    public function setInactiveReason(string $inactiveReason): self
+    public function setHiddenReason(string $hiddenReason): self
     {
-        $this->inactiveReason = $inactiveReason;
+        $this->hiddenReason = $hiddenReason;
 
         return $this;
     }

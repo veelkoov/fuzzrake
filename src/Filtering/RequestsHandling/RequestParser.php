@@ -25,7 +25,7 @@ class RequestParser
         'openFor',
         'species',
         'paymentPlans',
-        'inactive',
+        'hidden',
     ];
 
     private const array BOOLEANS = [
@@ -67,7 +67,7 @@ class RequestParser
             new StringSet($strArrays->get('paymentPlans')),
             $booleans->get('isAdult'),
             $booleans->get('wantsSfw'),
-            $strArrays->get('inactive')->contains(Consts::FILTER_VALUE_INCLUDE_INACTIVE),
+            $strArrays->get('hidden')->contains(Consts::FILTER_VALUE_INCLUDE_HIDDEN),
             $booleans->get('creatorMode'),
             $pageNumber,
         ));

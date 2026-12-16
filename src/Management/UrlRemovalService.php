@@ -71,7 +71,7 @@ final class UrlRemovalService
         if ($data->hide) {
             $data = $this->getDataWithTrackingUrlsRemoved($data);
 
-            $creator->setInactiveReason('All previously known websites/social accounts are no longer working or are inactive');
+            $creator->setHiddenReason('All previously known websites/social accounts are no longer working/active');
         }
 
         $creator->setNotes($this->getNewNotes($creator, $data));

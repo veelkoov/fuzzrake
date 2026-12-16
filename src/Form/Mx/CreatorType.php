@@ -340,7 +340,7 @@ class CreatorType extends AbstractTypeWithDelete
                 'required'   => false,
                 'empty_data' => '',
             ])
-            ->add('inactiveReason', TextareaType::class, [
+            ->add('hiddenReason', TextareaType::class, [
                 'required'   => false,
                 'empty_data' => '',
             ])

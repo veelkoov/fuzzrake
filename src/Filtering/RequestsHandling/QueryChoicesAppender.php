@@ -49,7 +49,7 @@ class QueryChoicesAppender
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
         $this->applyWorksWithMinors($builder);
-        $this->applyWantsInactive($builder);
+        $this->applyWantsHidden($builder);
         $this->applyCreatorValuesCount($builder, $this->choices->offers, Field::OFFERS);
         $this->applyCreatorValuesCount($builder, $this->choices->styles, Field::STYLES, Field::OTHER_STYLES);
         $this->applyCreatorValuesCount($builder, $this->choices->products, Field::PRODUCTS, Field::OTHER_PRODUCTS);
@@ -250,10 +250,10 @@ class QueryChoicesAppender
         QueryBuilderUtils::andWhere($builder, $conditions);
     }
 
-    private function applyWantsInactive(QueryBuilder $builder): void
+    private function applyWantsHidden(QueryBuilder $builder): void
     {
-        if (!$this->choices->wantsInactive) {
-            new SingleColumnSingleValueFilter('d_c.inactiveReason', nullable: false)
+        if (!$this->choices->wantsHidden) {
+            new SingleColumnSingleValueFilter('d_c.hiddenReason', nullable: false)
                 ->applyChoicesTo(StringSet::of(''), $builder);
         }
     }

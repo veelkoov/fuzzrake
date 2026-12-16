@@ -18,7 +18,7 @@ class CreatorValueRepositoryTest extends FuzzrakeKernelTestCase
         self::persistAndFlush(
             UserCreator::get()->setFeatures(['AB', 'CD'])->setOtherFeatures(['01', '02']),
             UserCreator::get()->setFeatures(['EF'])->setOtherFeatures(['03', '04']),
-            UserCreator::get()->setFeatures(['GH'])->setInactiveReason('Inactive'), // Counts
+            UserCreator::get()->setFeatures(['GH'])->setHiddenReason('Hidden'), // Counts
         );
 
         $subject = self::getEM()->getRepository(CreatorValue::class);
@@ -34,7 +34,7 @@ class CreatorValueRepositoryTest extends FuzzrakeKernelTestCase
             UserCreator::get()->setFeatures(['AB', 'CD']),
             UserCreator::get()->setFeatures(['AB']),
             UserCreator::get()->setOtherFeatures(['EF']), // Not features
-            UserCreator::get()->setFeatures(['GH'])->setInactiveReason('Inactive'), // Counts
+            UserCreator::get()->setFeatures(['GH'])->setHiddenReason('Hidden'), // Counts
         );
 
         $subject = self::getEM()->getRepository(CreatorValue::class);
@@ -52,7 +52,7 @@ class CreatorValueRepositoryTest extends FuzzrakeKernelTestCase
         self::persistAndFlush(
             UserCreator::get()->setFeatures(['AB', 'CD']),
             UserCreator::get()->setFeatures(['EF']),
-            UserCreator::get()->setFeatures(['GH', 'IJ'])->setInactiveReason('Inactive'), // Doesn't count
+            UserCreator::get()->setFeatures(['GH', 'IJ'])->setHiddenReason('Hidden'), // Doesn't count
             UserCreator::get()->setOtherFeatures(['KL', 'MN']),
             UserCreator::get()->setStyles(['OP']), // Not (other) features
             UserCreator::get()->setProducts(['QR']), // Not (other) features
