@@ -58,7 +58,7 @@ class CreatorUrlRepository extends ServiceEntityRepository
             ->where('d_cu.type = :type')
             ->setParameter('type', Field::URL_COMMISSIONS->value)
             ->join('d_cu.creator', 'd_c')
-            ->andWhere('d_c.inactiveReason = :empty')
+            ->andWhere('d_c.hiddenReason = :empty')
             ->setParameter('empty', '')
             ->getQuery()
             ->getSingleColumnResult();

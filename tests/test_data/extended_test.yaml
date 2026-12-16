@@ -634,9 +634,9 @@ test_data:
       just_id:
         before+update+after: ""
 
-  - INACTIVE_REASON:
+  - HIDDEN_REASON:
       max_to_max:
-        before+after: "Inactive reason creator 1 - not updated"
+        before+after: "Hidden reason creator 1 - not updated"
       new_max:
         after: ""
       min_to_max:

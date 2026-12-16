@@ -17,7 +17,7 @@ readonly class FiltersData
         public FilterData $countries,
         public FilterData $states,
         public FilterData $species,
-        public FilterData $inactive,
+        public FilterData $hidden,
     ) {
     }
 }

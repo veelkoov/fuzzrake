@@ -329,7 +329,7 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
 
     public function isHidden(): bool
     {
-        return '' !== $this->getInactiveReason();
+        return '' !== $this->getHiddenReason();
     }
 
     /**
@@ -1385,14 +1385,14 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     }
 
     #[Length(max: 512)]
-    public function getInactiveReason(): string
+    public function getHiddenReason(): string
     {
-        return $this->entity->getInactiveReason();
+        return $this->entity->getHiddenReason();
     }
 
-    public function setInactiveReason(string $inactiveReason): self
+    public function setHiddenReason(string $hiddenReason): self
     {
-        $this->entity->setInactiveReason($inactiveReason);
+        $this->entity->setHiddenReason($hiddenReason);
 
         return $this;
     }

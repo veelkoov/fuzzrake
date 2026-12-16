@@ -16,7 +16,7 @@
         <p>
             Updating: <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}" target="_blank">{{ creator.name }} ({{ creator.lastCreatorId }})</a>.
 
-            {% if '' != creator.inactiveReason %}
+            {% if creator.isHidden %}
                 <span id="creator-hidden-warning" class="badge bg-warning text-dark">Hidden</span>
             {% endif %}
         </p>

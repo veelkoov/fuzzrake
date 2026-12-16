@@ -216,8 +216,8 @@ enum Field: string // Backing by strings gives free ::from() and ::tryFrom()
     #[Props('notes', inStats: false)]
     case NOTES = 'NOTES';
 
-    #[Props('inactiveReason', inIuForm: false, freeForm: false)]
-    case INACTIVE_REASON = 'INACTIVE_REASON';
+    #[Props('hiddenReason', inIuForm: false, freeForm: false)]
+    case HIDDEN_REASON = 'HIDDEN_REASON';
 
     #[Props('csLastCheck', type: Type::DATE, inIuForm: false, inStats: false, freeForm: false)]
     case CS_LAST_CHECK = 'CS_LAST_CHECK';

@@ -147,7 +147,7 @@ trait FiltersTestTrait
     /**
      * @return list<Creator>
      */
-    private static function getInactiveFiltersTestSet(): array
+    private static function getHiddenFiltersTestSet(): array
     {
         return [
             self::creator('ACTIVE1', 'FI', 'State', ['Language'],
@@ -157,7 +157,7 @@ trait FiltersTestTrait
             self::creator('INACTIV', 'FI', 'State', ['Language'],
                 ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'],
                 ['Open for'], ['Canines'], true, false, false,
-                inactiveReason: 'Inactive'),
+                hiddenReason: 'Hidden'),
         ];
     }
 
@@ -213,8 +213,8 @@ trait FiltersTestTrait
                 ['M000001', 'M000002', 'M000004', 'M000005', 'M000006', 'M000007', 'M000011', 'M000012'],
             ],
 
-            'i1' => [self::getInactiveFiltersTestSet(), ['inactive' => []], ['ACTIVE1']],
-            'i2' => [self::getInactiveFiltersTestSet(), ['inactive' => ['.']], ['ACTIVE1', 'INACTIV']],
+            'i1' => [self::getHiddenFiltersTestSet(), ['hidden' => []], ['ACTIVE1']],
+            'i2' => [self::getHiddenFiltersTestSet(), ['hidden' => ['.']], ['ACTIVE1', 'INACTIV']],
 
             's1'  => [self::getSpecialFiltersTestSet(), ['countries' => ['?']], ['NOCNTRY']],
             's2'  => [self::getSpecialFiltersTestSet(), ['states'    => ['?']], ['NOSTATE']],
@@ -268,7 +268,7 @@ trait FiltersTestTrait
      * @param list<string> $otherProducts
      * @param list<string> $speciesDoesnt
      */
-    private static function creator(string $creatorIdAndName, string $country, string $state, array $languages, array $styles, array $features, array $products, array $offers, array $openFor, array $speciesDoes, ?bool $offersPaymentPlans, bool $nsfw, bool $worksWithMinors, array $otherStyles = [], array $otherFeatures = [], array $otherProducts = [], array $speciesDoesnt = [], string $inactiveReason = ''): Creator
+    private static function creator(string $creatorIdAndName, string $country, string $state, array $languages, array $styles, array $features, array $products, array $offers, array $openFor, array $speciesDoes, ?bool $offersPaymentPlans, bool $nsfw, bool $worksWithMinors, array $otherStyles = [], array $otherFeatures = [], array $otherProducts = [], array $speciesDoesnt = [], string $hiddenReason = ''): Creator
     {
         return UserCreator::get()
             ->setCreatorId($creatorIdAndName)
@@ -292,7 +292,7 @@ trait FiltersTestTrait
             ->setOtherFeatures($otherFeatures)
             ->setOtherProducts($otherProducts)
             ->setSpeciesDoesnt($speciesDoesnt)
-            ->setInactiveReason($inactiveReason)
+            ->setHiddenReason($hiddenReason)
         ;
     }
 }

@@ -13,7 +13,7 @@ final class SchemaFixer
     use UtilityClass;
 
     private const string SCHEMA_VERSION = 'SCHEMA_VERSION';
-    private const int CURRENT_SCHEMA_VERSION = 20;
+    private const int CURRENT_SCHEMA_VERSION = 21;
 
     /**
      * @param psJsonFieldsData $data
@@ -48,6 +48,11 @@ final class SchemaFixer
 
                 $data[Field::PRICES_IN->value] = $data['CURRENCIES_ACCEPTED'];
                 unset($data['CURRENCIES_ACCEPTED']);
+                // no break
+
+            case 20:
+                $data[Field::HIDDEN_REASON->value] = $data['INACTIVE_REASON'];
+                unset($data['INACTIVE_REASON']);
         }
 
         return $data;

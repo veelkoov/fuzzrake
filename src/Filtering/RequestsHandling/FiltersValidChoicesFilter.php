@@ -63,7 +63,7 @@ class FiltersValidChoicesFilter
             $paymentPlans,
             $choices->isAdult,
             $choices->wantsSfw,
-            $choices->wantsInactive,
+            $choices->wantsHidden,
             $choices->creatorMode,
             $choices->pageNumber,
         );

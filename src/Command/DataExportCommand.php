@@ -34,13 +34,13 @@ final class DataExportCommand
     public function __invoke(
         SymfonyStyle $io,
         #[Option]
-        bool $includeInactive = false,
+        bool $includeHidden = false,
         #[Option(suggestedValues: ['xlsx', 'json'])]
         string $format = 'xlsx',
     ): int {
         match (strtolower($format)) {
-            'xlsx' => $this->exportToXlsx($includeInactive),
-            'json' => $this->exportToJson($includeInactive),
+            'xlsx' => $this->exportToXlsx($includeHidden),
+            'json' => $this->exportToJson($includeHidden),
             default => throw new InvalidArgumentException("Unknown format: '$format'."),
         };
 
@@ -49,7 +49,7 @@ final class DataExportCommand
         return Command::SUCCESS;
     }
 
-    private function exportToXlsx(bool $includeInactive): void
+    private function exportToXlsx(bool $includeHidden): void
     {
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -60,7 +60,7 @@ final class DataExportCommand
         }
 
         $row = 2;
-        foreach ($this->dataService->getCreatorsData($includeInactive) as $creator) {
+        foreach ($this->dataService->getCreatorsData($includeHidden) as $creator) {
             $col = 1;
             foreach (Fields::public() as $field) {
                 $sheet->getCell([$col++, $row])->setValue(StrUtils::asStr($creator->get($field)));
@@ -76,9 +76,9 @@ final class DataExportCommand
     /**
      * @throws JsonException
      */
-    private function exportToJson(bool $includeInactive): void
+    private function exportToJson(bool $includeHidden): void
     {
-        $json = $this->dataService->getCreatorsPublicDataJsonString($includeInactive);
+        $json = $this->dataService->getCreatorsPublicDataJsonString($includeHidden);
 
         new Filesystem()->dumpFile('getfursu.it_data.json', $json);
     }

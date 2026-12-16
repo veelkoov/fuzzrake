@@ -31,7 +31,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorTextContains('h1#data-statistics', 'Data statistics');
     }
 
-    public function testInactiveCreatorsDontCount(): void
+    public function testHiddenCreatorsDontCount(): void
     {
         $a1 = UserCreator::get()
             ->setName('A1')
@@ -51,7 +51,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
             ->setName('A3')
             ->setCreatorId('TEST0043')
             ->setOffers([Offers::STANDARD_COMMISSIONS])
-            ->setInactiveReason('Hidden')
+            ->setHiddenReason('Hidden')
             ->setCountry('IT')
         ;
 
