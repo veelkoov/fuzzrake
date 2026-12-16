@@ -98,7 +98,7 @@ class UrlRemovalService_handleRemovalTest extends FuzzrakeKernelTestCase
 
         $this->subject->handleRemoval($creator, $data);
 
-        self::assertSame('All previously known websites/social accounts are no longer working or are inactive',
+        self::assertSame('All previously known websites/social accounts are no longer working/active',
             $creator->getHiddenReason());
     }
 
