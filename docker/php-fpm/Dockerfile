@@ -1,4 +1,4 @@
-FROM php:8.5.13-fpm-alpine3.24
+FROM php:8.5.14-fpm-alpine3.25
 
 ARG DEV_MACHINE=no
 ENV DEV_MACHINE="$DEV_MACHINE"
