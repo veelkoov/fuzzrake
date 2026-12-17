@@ -86,10 +86,21 @@ Additionally, some pre-review is happening (for now is cut-pasted from [REVIEWS]
 
 ## How to verify "items"
 
+### Transitive verifications
+
+Having the following items verified means all the "ingredients" gets verified as well. This will work well for the big/established players, they only need to get "Fulls" verified, and they're done.
+
+- Full plantigrade AND Full digitigrade validate three-fourths and bodies
+- Three-fourth validates Partials and legs/pants
+- Partial validates mini partials and feetpaws
+- Mini partial validates (head + handpaws + tail)
+
 ### Yeah
 
 - A few initial makers could get verified by fursuit owners met in person by the GFS maintainer.
 - Makers/studios who had been verified, could vouch for another maker's verification.
+    - How many makers/studios should vouch for the confirmation to take effect?
+    - Can we expect makers/studios to frequently enough perform these "vouches"? Do we need to give the makers/studios under verification to "call" for such vouches?
 - A group of reviewers could verify an item by reviewing websites/socials of a maker.
 
 ### Nah
