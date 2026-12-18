@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Entity\User;
+use App\Form\DTO\Message;
 use App\Security\Email as EmailUtils;
 use App\Utils\Exceptions\UncheckedException;
+use App\Utils\HasEmailGetter;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -54,7 +57,7 @@ class EmailService
         $this->sendRaw($email);
     }
 
-    public function sendRaw(Email $email): void
+    public function sendRaw(Email $email): void // TODO: Make private again
     {
         $email->from($this->contactEmail);
 
@@ -70,5 +73,37 @@ class EmailService
             $this->logger->emergency('Failed to send email.', ['exception' => $exception]);
             throw new UncheckedException($exception);
         }
+    }
+
+    /** @param array<string, mixed> $context */
+    public function sendTemplated(
+        string|HasEmailGetter|null $to,
+        string $subject,
+        string $textTemplate,
+        array $context = [],
+        string|HasEmailGetter $replyTo = '',
+    ): void {
+        if (null === $to) {
+            $to = $this->contactEmail;
+        } elseif ($to instanceof HasEmailGetter) {
+            $to = $to->getEmail();
+        }
+
+        $email = new TemplatedEmail()
+            ->to($to)
+            ->subject($subject)
+            ->textTemplate('emails/'.$textTemplate)
+            ->context($context)
+        ;
+
+        if ($replyTo instanceof HasEmailGetter) {
+            $replyTo = $replyTo->getEmail();
+        }
+
+        if ('' !== $replyTo) {
+            $email->replyTo($replyTo);
+        }
+
+        $this->sendRaw($email);
     }
 }
