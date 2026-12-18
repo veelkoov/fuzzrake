@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Data\Definitions\Fields\Field;
 use App\Data\Definitions\NewCreator;
 use App\Entity\Creator;
+use App\Entity\User;
 use App\Utils\Creator\CreatorId;
 use App\Utils\Creator\CreatorList;
 use App\Utils\Creator\SmartAccessDecorator as CreatorSAD;
@@ -299,5 +300,16 @@ class CreatorRepository extends ServiceEntityRepository
 
         // @phpstan-ignore argument.type (I don't know how to fix that)
         return new IntVec($queryBuilder->getQuery()->getSingleColumnResult());
+    }
+
+    public function getIdsByOwnerUser(User $owner): IntVec
+    {
+        // @phpstan-ignore argument.type (I don't know how to fix that)
+        return new IntVec($this->createQueryBuilder('d_c')
+            ->select('d_c.id')
+            ->where('d_c.user = :owner')
+            ->setParameter('owner', $owner)
+            ->getQuery()
+            ->getSingleColumnResult());
     }
 }

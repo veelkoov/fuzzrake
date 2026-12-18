@@ -8,11 +8,13 @@ use App\Entity\User;
 use App\Form\ChangeEmailFormType;
 use App\Form\ChangePasswordFormType;
 use App\Form\ContactPermitFormType;
+use App\Repository\CreatorRepository;
 use App\Repository\UserRepository;
 use App\Security\Email;
 use App\Security\EmailVerifier;
 use App\Security\Role;
 use App\Security\SecurityMailer;
+use App\Service\DataService;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Psr\Log\LoggerInterface;
@@ -60,8 +62,13 @@ class UnverifiedController extends AbstractController
     }
 
     #[Route(path: '/main', name: 'rt_user_main')]
-    public function main(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
-    {
+    public function main(
+        Request $request,
+        #[CurrentUser] User $user,
+        EntityManagerInterface $entityManager,
+        CreatorRepository $creatorRepository,
+        DataService $dataService,
+    ): Response {
         $this->assignRandomNicknameIfMissingAndFlush($user);
 
         $form = $this->createForm(ContactPermitFormType::class, $user);
@@ -74,8 +81,11 @@ class UnverifiedController extends AbstractController
             return $this->redirectToRoute('rt_user_main');
         }
 
+        $creators = $dataService->getCreatorsDataByIds($creatorRepository->getIdsByOwnerUser($user));
+
         return $this->render('user/main.html.twig', [
             'contact_form' => $form,
+            'creators' => $creators,
         ]);
     }
 
