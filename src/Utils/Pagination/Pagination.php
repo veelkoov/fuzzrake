@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Utils\Pagination;
 
-use App\Utils\Exceptions\UnbelievableRuntimeException;
 use App\Utils\Traits\UtilityClass;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use Doctrine\ORM\Tools\Pagination\Window;
 use Doctrine\ORM\Tools\Pagination\WindowPage;
-use InvalidArgumentException;
 use Veelkoov\Debris\Sets\IntSet;
 
 final class Pagination
@@ -33,11 +31,7 @@ final class Pagination
         }
 
         while (true) {
-            try {
-                $page = new OffsetPaginator()->paginate($query, Pagination::getWindow($pageNumber));
-            } catch (InvalidArgumentException $exception) {
-                throw new UnbelievableRuntimeException($exception);
-            }
+            $page = new OffsetPaginator()->paginate($query, Pagination::getWindow($pageNumber));
 
             if ($pageNumber > $page->getPageCount()) {
                 $pageNumber = $page->getPageCount();
