@@ -1,4 +1,4 @@
-FROM php:8.5.14-fpm-alpine3.25
+FROM php:8.6.1-fpm-alpine3.25
 
 ARG DEV_MACHINE=no
 ENV DEV_MACHINE="$DEV_MACHINE"
@@ -15,11 +15,13 @@ RUN wget https://getcomposer.org/installer -O /tmp/composer_installer \
         && rm /tmp/composer_installer
 
 # Git is needed for managing Symfony recipes in the container
+# oniguruma(-dev) required by mbstring
 RUN apk add --no-cache \
         acl \
         icu \
         libpng \
         libzip \
+        oniguruma \
         php-intl \
         pnpm \
         util-linux
@@ -33,10 +35,12 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         libpng-dev \
         libzip-dev \
         linux-headers \
+        oniguruma-dev \
     && docker-php-ext-install -j$(nproc) \
         bcmath \
         gd \
         intl \
+        mbstring \
         zip \
     && if [ "$DEV_MACHINE" = "yes" ]; then \
         apk add --no-cache \
@@ -48,7 +52,7 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         && echo "$PIE_SHA256_CHECKSUM /usr/local/bin/pie.phar" > /tmp/pie.phar.sha256sum \
         && sha256sum -c /tmp/pie.phar.sha256sum \
         && rm /tmp/pie.phar.sha256sum \
-        && pie.phar install xdebug/xdebug; \
+        && pie.phar install xdebug/xdebug:3.6.0alpha1@alpha; \
     fi \
     && apk del .build-deps
 
@@ -74,7 +78,7 @@ RUN --mount=source=docker-php-ext-xdebug.ini,target=/tmp/docker-php-ext-xdebug.i
 #
 
 COPY entrypoint.sh /entrypoint.sh
-CMD /entrypoint.sh
+CMD ["/entrypoint.sh"]
 
 #
 # Set up working directory
