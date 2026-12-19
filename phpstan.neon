@@ -7,6 +7,15 @@ parameters:
     - tests
 
   checkMissingOverrideMethodAttribute: true
+  checkTooWideThrowTypesInProtectedAndPublicMethods: true
+  exceptions:
+    check:
+      missingCheckedExceptionInThrows: true
+    checkedExceptionRegexes:
+      - '#^App\\#'
+      # TODO: Add more, start with ORMs
+    uncheckedExceptionClasses:
+      - RuntimeException
 
   doctrine:
     objectManagerLoader: tests/object-manager.php

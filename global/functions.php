@@ -144,12 +144,11 @@ function str_strip_suffix(string $subject, string $suffix): string
         : $subject;
 }
 
+/**
+ * @param positive-int $limit
+ */
 function str_replace_limit(string $search, string $replace, string $subject, int $limit): string
 {
-    if ($limit < 0) {
-        throw new InvalidArgumentException("Limit must be positive integer, got: $limit.");
-    }
-
     if ('' === $search) {
         return $subject;
     }

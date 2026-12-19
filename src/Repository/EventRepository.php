@@ -54,6 +54,10 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
 
-        return null === $resultData ? null : UtcClock::at((string) $resultData);
+        try {
+            return null === $resultData ? null : UtcClock::at((string) $resultData);
+        } catch (DateTimeException) {
+            return null;
+        }
     }
 }
