@@ -60,7 +60,7 @@ class ResetPasswordController extends AbstractController
             return $this->processSendingPasswordResetEmail($email, $mailer);
         }
 
-        return $this->render('user/password_reset_request.html.twig', [
+        return $this->render('user/password_reset/request_form.html.twig', [
             'request_form' => $form,
         ]);
     }
@@ -78,7 +78,7 @@ class ResetPasswordController extends AbstractController
             $resetToken = $this->resetPasswordHelper->generateFakeResetToken();
         }
 
-        return $this->render('user/password_reset_email_sent.html.twig', [
+        return $this->render('user/password_reset/email_sent.html.twig', [
             'reset_token' => $resetToken,
         ]);
     }
@@ -142,7 +142,7 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('rt_user_login');
         }
 
-        return $this->render('user/password_reset_form.html.twig', [
+        return $this->render('user/password_reset/new_password_form.html.twig', [
             'reset_form' => $form,
         ]);
     }

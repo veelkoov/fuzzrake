@@ -8,11 +8,15 @@ use App\Entity\User;
 use App\Form\ChangeEmailFormType;
 use App\Form\ChangePasswordFormType;
 use App\Form\ContactPermitFormType;
+use App\Form\DTO\Message;
+use App\Repository\CreatorRepository;
 use App\Repository\UserRepository;
 use App\Security\Email;
 use App\Security\EmailVerifier;
 use App\Security\Role;
 use App\Security\SecurityMailer;
+use App\Service\DataService;
+use App\Service\EmailService;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Psr\Log\LoggerInterface;
@@ -33,7 +37,7 @@ use function Symfony\Component\String\u;
 #[Cache(public: false, noStore: true)]
 #[IsGranted('IS_AUTHENTICATED')]
 #[Route(path: '/user')]
-class UnverifiedController extends AbstractController
+class AuthenticatedController extends AbstractController
 {
     public function __construct(
         #[Autowire(service: 'monolog.logger.fuzzrake.security')]
@@ -60,22 +64,45 @@ class UnverifiedController extends AbstractController
     }
 
     #[Route(path: '/main', name: 'rt_user_main')]
-    public function main(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
-    {
+    public function main(
+        Request $request,
+        #[CurrentUser] User $user,
+        EntityManagerInterface $entityManager,
+        CreatorRepository $creatorRepository,
+        DataService $dataService,
+        EmailService $emailService,
+    ): Response {
         $this->assignRandomNicknameIfMissingAndFlush($user);
 
-        $form = $this->createForm(ContactPermitFormType::class, $user);
-        $form->handleRequest($request);
+        $contactPermitForm = $this->createForm(ContactPermitFormType::class, $user)->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($contactPermitForm->isSubmitted() && $contactPermitForm->isValid()) {
             $this->addFlash('success', 'Your contact preferences have been saved.');
             $entityManager->flush();
 
             return $this->redirectToRoute('rt_user_main');
         }
 
+        $creators = $dataService->getCreatorsDataByIds($creatorRepository->getIdsByOwnerUser($user));
+
+        $message = new Message();
+        // @phpstan-ignore argument.type (AsFormType since Symfony 8.2)
+        $messageForm = $this->createForm(Message::class, $message)->handleRequest($request);
+
+        if ($messageForm->isSubmitted() && $messageForm->isValid()) {
+            $emailService->sendTemplated(null, 'getfursu.it - support request', 'support_request.txt.twig', [
+                'creators' => $creators,
+                'message' => $message,
+            ], $user);
+            $this->addFlash('success', 'Your message has been sent. Please make sure to check your SPAM if you don\'t receive a response in the next days.');
+
+            return $this->redirectToRoute('rt_user_main');
+        }
+
         return $this->render('user/main.html.twig', [
-            'contact_form' => $form,
+            'contact_permit_form' => $contactPermitForm,
+            'message_form' => $messageForm,
+            'creators' => $creators,
         ]);
     }
 

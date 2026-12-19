@@ -83,7 +83,7 @@ class AccountManagementTest extends FuzzrakeWebTestCase
         self::checkThatTheUserIsLoggedInByNavigatingToUserMain(email: $testingEmail);
 
         // Creator interface should be available
-        self::assertSelectorTextContains('a[href*=iu_form]', 'Update your studio information');
+        self::assertSelectorTextContains('a[href*=iu_form]', 'Update information');
     }
 
     public function testFailedLoginAttemptWithRedirection(): void

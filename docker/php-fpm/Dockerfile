@@ -1,4 +1,4 @@
-FROM php:8.5.13-fpm-alpine3.24
+FROM php:8.5.14-fpm-alpine3.25
 
 ARG DEV_MACHINE=no
 ENV DEV_MACHINE="$DEV_MACHINE"
@@ -15,37 +15,58 @@ RUN wget https://getcomposer.org/installer -O /tmp/composer_installer \
         && rm /tmp/composer_installer
 
 # Git is needed for managing Symfony recipes in the container
-RUN apk add --no-cache icu php-intl util-linux libzip libpng acl pnpm \
-    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev linux-headers libzip-dev libpng-dev \
-    && docker-php-ext-install -j$(nproc) intl zip gd bcmath \
+RUN apk add --no-cache \
+        acl \
+        icu \
+        libpng \
+        libzip \
+        php-intl \
+        pnpm \
+        util-linux
+
+# No gh in the container; manual version management & checksum validation
+ARG PIE_VERSION=1.6.4
+ARG PIE_SHA256_CHECKSUM=16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d
+
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+        icu-dev \
+        libpng-dev \
+        libzip-dev \
+        linux-headers \
+    && docker-php-ext-install -j$(nproc) \
+        bcmath \
+        gd \
+        intl \
+        zip \
     && if [ "$DEV_MACHINE" = "yes" ]; then \
-        echo "Setting up develop software" \
-        && apk add --no-cache chromium chromium-chromedriver git \
-        && pecl install xdebug \
-        && docker-php-ext-enable xdebug.so; \
-    else \
-        echo "Skipping develop software"; \
+        apk add --no-cache \
+            chromium \
+            chromium-chromedriver \
+            git \
+        && curl -sSfL --max-redirs 5 -o /usr/local/bin/pie.phar "https://github.com/php/pie/releases/download/$PIE_VERSION/pie.phar" \
+        && chmod a+x /usr/local/bin/pie.phar \
+        && echo "$PIE_SHA256_CHECKSUM /usr/local/bin/pie.phar" > /tmp/pie.phar.sha256sum \
+        && sha256sum -c /tmp/pie.phar.sha256sum \
+        && rm /tmp/pie.phar.sha256sum \
+        && pie.phar install xdebug/xdebug; \
     fi \
     && apk del .build-deps
 
 #
-# Set up configuration files
+# 1. Make sure that the reference copies of config files are up-to-date with the originals in the Docker image (diff)
+# 2. Set up our versions of the configuration files (cp)
 #
 
-COPY php.ini-production.dist php.ini docker-php-ext-xdebug.ini docker-php-ext-xdebug.ini.dist /tmp/
+RUN --mount=source=php.ini-production.dist,target=/tmp/php.ini-production.dist \
+    --mount=source=php.ini,target=/tmp/php.ini \
+    diff "/tmp/php.ini-production.dist" "$PHP_INI_DIR/php.ini-production" \
+    && cp "/tmp/php.ini" "$PHP_INI_DIR/php.ini"
 
-RUN diff  "/tmp/php.ini-production.dist" "$PHP_INI_DIR/php.ini-production" \
-    && mv "/tmp/php.ini"                 "$PHP_INI_DIR/php.ini" \
-    && rm "/tmp/php.ini-production.dist"
-
-RUN if [ "$DEV_MACHINE" = "yes" ]; then \
-        echo "Setting up develop configuration" \
-        && diff "/tmp/docker-php-ext-xdebug.ini.dist" "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini" \
-        && mv   "/tmp/docker-php-ext-xdebug.ini"      "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini" \
-        && rm   "/tmp/docker-php-ext-xdebug.ini.dist"; \
-    else \
-        echo "Skipping develop configuration" \
-        && rm "/tmp/docker-php-ext-xdebug.ini.dist" "/tmp/docker-php-ext-xdebug.ini"; \
+RUN --mount=source=docker-php-ext-xdebug.ini,target=/tmp/docker-php-ext-xdebug.ini \
+    --mount=source=docker-php-ext-xdebug.ini.dist,target=/tmp/docker-php-ext-xdebug.ini.dist \
+    if [ "$DEV_MACHINE" = "yes" ]; then \
+        diff "/tmp/docker-php-ext-xdebug.ini.dist" "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini" \
+        && cp "/tmp/docker-php-ext-xdebug.ini" "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini"; \
     fi
 
 #
