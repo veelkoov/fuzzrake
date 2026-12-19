@@ -51,16 +51,16 @@ class CreatorsControllerTest extends FuzzrakeWebTestCase
         $creator = UserCreator::get()->setCreatorId('TEST001');
         self::persistAndFlush($creator);
 
-        $crawler = self::$client->request('GET', '/mx/creators/TEST001/edit');
+        self::$client->request('GET', '/mx/creators/TEST001/edit');
         self::assertResponseStatusCodeIs(200);
 
         self::submitInvalidForm('Save', []); // Miss filling required name
 
-        $form = $crawler->selectButton('Save')->form([
+        self::submitValidForm('Save', [
             'creator[name]' => 'Test creator 001',
         ]);
-        self::submitValid($form);
-        self::assertResponseStatusCodeIs(200);
+        self::assertSelectorTextSame('.creator-card.standalone h5', 'Test creator 001',
+            'Should have landed on the creator page after edit.');
 
         unset($creator);
         self::clear();
@@ -76,15 +76,12 @@ class CreatorsControllerTest extends FuzzrakeWebTestCase
         $creator = UserCreator::get()->setCreatorId('TEST001');
         self::persistAndFlush($creator);
 
-        $crawler = self::$client->request('GET', '/mx/creators/TEST001/edit');
+        self::$client->request('GET', '/mx/creators/TEST001/edit');
         self::assertResponseStatusCodeIs(200);
 
-        $form = $crawler->selectButton('Delete')->form();
-        self::$client->submit($form);
-        self::$client->followRedirect();
-        self::assertResponseStatusCodeIs(200);
-
-        self::clear();
+        self::submitValidForm('Delete', []);
+        self::assertSelectorTextSame('h4', 'Fursuit makers database',
+            'Should have landed on the main page after creator removal.');
 
         self::$client->request('GET', '/mx/creators/TEST001/edit');
         self::assertResponseStatusCodeIs(404);

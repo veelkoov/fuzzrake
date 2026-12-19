@@ -36,16 +36,16 @@
             "repo": "github.com/symfony/recipes",
             "branch": "main",
             "version": "1.0",
-            "ref": "87424683adc81d7dc305eefec1fced883084aab9"
+            "ref": "fdd756167454623e21f1d769c5b814b243782a67"
         }
     },
     "doctrine/doctrine-bundle": {
-        "version": "3.1",
+        "version": "3.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "3.0",
-            "ref": "18ee08e513ba0303fd09a01fc1c934870af06ffa"
+            "version": "3.1",
+            "ref": "798165f38ea0191f4b195503338d843f13acd312"
         },
         "files": [
             "config/packages/doctrine.yaml",
@@ -54,16 +54,16 @@
         ]
     },
     "doctrine/doctrine-migrations-bundle": {
-        "version": "3.4",
+        "version": "4.0",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "3.1",
-            "ref": "1d01ec03c6ecbd67c3375c5478c9a423ae5d6a33"
+            "version": "3.7",
+            "ref": "c830377a2118d68834733b32fa0be06afe0dd7fb"
         },
         "files": [
             "config/packages/doctrine_migrations.yaml",
-            "migrations/.gitignore"
+            "src/Migrations/.gitignore"
         ]
     },
     "doctrine/event-manager": {
@@ -156,7 +156,7 @@
             "repo": "github.com/symfony/recipes",
             "branch": "main",
             "version": "11.1",
-            "ref": "1117deb12541f35793eec9fff7494d7aa12283fc"
+            "ref": "ca0bc067abfb40a8de1b2561b96cbfc2b833c314"
         },
         "files": [
             ".env.test",
@@ -226,12 +226,12 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/debug-bundle": {
-        "version": "5.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
-            "branch": "master",
-            "version": "5.3",
-            "ref": "5aa8aa48234c8eb6dbdd7b3cd5d791485d2cec4b"
+            "branch": "main",
+            "version": "8.2",
+            "ref": "bf7758dda9715a7b8599012cd8b23adc09dd6fa8"
         },
         "files": [
             "config/packages/debug.yaml"
@@ -281,27 +281,26 @@
         ]
     },
     "symfony/form": {
-        "version": "7.2",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.2",
-            "ref": "7d86a6723f4a623f59e2bf966b6aad2fc461d36b"
+            "version": "8.2",
+            "ref": "3432a58fba173e2c80d9e86b50fdd9598fef1335"
         },
         "files": [
-            "config/packages/csrf.yaml"
+            "config/packages/form.yaml"
         ]
     },
     "symfony/framework-bundle": {
-        "version": "7.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.4",
-            "ref": "09f6e081c763a206802674ce0cb34a022f0ffc6d"
+            "version": "8.2",
+            "ref": "6dad798dd0f9536371957911281436501bdc0d8f"
         },
         "files": [
-            ".editorconfig",
             "config/packages/cache.yaml",
             "config/packages/framework.yaml",
             "config/preload.php",
@@ -309,7 +308,10 @@
             "config/services.yaml",
             "public/index.php",
             "src/Controller/.gitignore",
-            "src/Kernel.php"
+            "src/Kernel.php",
+            ".editorconfig",
+            ".symfony.local.yaml",
+            "AGENTS.md"
         ]
     },
     "symfony/http-client": {
@@ -325,12 +327,12 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/mailer": {
-        "version": "7.0",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "4.3",
-            "ref": "09051cfde49476e3c12cd3a0e44289ace1c75a4f"
+            "version": "8.2",
+            "ref": "7060663d821eba7c76091060693c98744ff37bf8"
         },
         "files": [
             "config/packages/mailer.yaml"
@@ -346,12 +348,12 @@
         }
     },
     "symfony/messenger": {
-        "version": "7.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "6.0",
-            "ref": "d8936e2e2230637ef97e5eecc0eea074eecae58b"
+            "version": "8.2",
+            "ref": "027f5f3e2aab8dc3dad6eac460b6d2e2e191384e"
         },
         "files": [
             "config/packages/messenger.yaml"
@@ -366,7 +368,7 @@
             "repo": "github.com/symfony/recipes",
             "branch": "main",
             "version": "3.7",
-            "ref": "1b9efb10c54cb51c713a9391c9300ff8bceda459"
+            "ref": "feb8fd9520b5694c7d0d2ba17fd4b4d33f9dd9cf"
         },
         "files": [
             "config/packages/monolog.yaml"
@@ -376,24 +378,24 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/panther": {
-        "version": "2.2",
+        "version": "2.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
             "version": "1.0",
-            "ref": "4380502301e68b744b21d2a0c917693676a72f33"
+            "ref": "814d444c2b82ec0d6dce87ecec32b06c2e89458f"
         }
     },
     "symfony/password-hasher": {
         "version": "v5.4.0"
     },
     "symfony/phpunit-bridge": {
-        "version": "7.3",
+        "version": "8.1",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
             "version": "7.3",
-            "ref": "dc13fec96bd527bd399c3c01f0aab915c67fd544"
+            "ref": "56f87409c45ff6654b0bf07c5cc359aebf6016ab"
         },
         "files": []
     },
@@ -403,9 +405,6 @@
     "symfony/polyfill-intl-normalizer": {
         "version": "v1.23.0"
     },
-    "symfony/polyfill-uuid": {
-        "version": "v1.23.0"
-    },
     "symfony/process": {
         "version": "v5.4.0-RC1"
     },
@@ -413,24 +412,22 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/property-info": {
-        "version": "7.3",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.3",
-            "ref": "dae70df71978ae9226ae915ffd5fad817f5ca1f7"
+            "version": "8.2",
+            "ref": "46c0212530169ce92351ce7d58336db04f77c2a6"
         },
-        "files": [
-            "config/packages/property_info.yaml"
-        ]
+        "files": []
     },
     "symfony/routing": {
-        "version": "7.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.4",
-            "ref": "bc94c4fd86f393f3ab3947c18b830ea343e51ded"
+            "version": "8.2",
+            "ref": "1c0b0d4378307e83cb6e99cf3333390e3c2c9041"
         },
         "files": [
             "config/packages/routing.yaml",
@@ -440,25 +437,13 @@
     "symfony/runtime": {
         "version": "v5.4.0-RC1"
     },
-    "symfony/scheduler": {
-        "version": "7.3",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "7.2",
-            "ref": "caea3c928ee9e1b21288fd76aef36f16ea355515"
-        },
-        "files": [
-            "src/Schedule.php"
-        ]
-    },
     "symfony/security-bundle": {
-        "version": "7.4",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.4",
-            "ref": "c42fee7802181cdd50f61b8622715829f5d2335c"
+            "version": "8.2",
+            "ref": "c0af0228ae2d5825bbbca9f32a4c054f1c40e88d"
         },
         "files": [
             "config/packages/security.yaml",
@@ -469,7 +454,16 @@
         "version": "v5.0.10"
     },
     "symfony/security-csrf": {
-        "version": "v5.0.10"
+        "version": "8.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "8.2",
+            "ref": "939ab3e95126f02c1d7a481abf72c40f810ea1cb"
+        },
+        "files": [
+            "config/packages/csrf_protection.yaml"
+        ]
     },
     "symfony/service-contracts": {
         "version": "v2.4.1"
@@ -487,12 +481,12 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/twig-bundle": {
-        "version": "7.1",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "6.4",
-            "ref": "cab5fd2a13a45c266d45a7d9337e28dee6272877"
+            "version": "8.2",
+            "ref": "7e3e99b592d2b9d9afa64cfbd2fe18f1400f9750"
         },
         "files": [
             "config/packages/twig.yaml",
@@ -509,12 +503,12 @@
         }
     },
     "symfony/validator": {
-        "version": "7.1",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.0",
-            "ref": "8c1c4e28d26a124b0bb273f537ca8ce443472bfd"
+            "version": "8.2",
+            "ref": "06ad4500705d987fa871ffb4ad04cea68870371e"
         },
         "files": [
             "config/packages/validator.yaml"
@@ -527,12 +521,12 @@
         "version": "v5.4.0-RC1"
     },
     "symfony/web-profiler-bundle": {
-        "version": "7.3",
+        "version": "8.2",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "7.3",
-            "ref": "a363460c1b0b4a4d0242f2ce1a843ca0f6ac9026"
+            "version": "8.2",
+            "ref": "8379003b884b943fdf0ff66b0378231b0e51f893"
         },
         "files": [
             "config/packages/web_profiler.yaml",
@@ -544,8 +538,8 @@
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "2.0",
-            "ref": "719f6110345acb6495e496601fc1b4977d7102b3"
+            "version": "2.3",
+            "ref": "ea8614635a1638907844e415f7348496eefb4fa6"
         },
         "files": [
             "assets/app.js",
@@ -583,24 +577,15 @@
         "version": "v3.3.4"
     },
     "vincentlanglet/twig-cs-fixer": {
-        "version": "3.4",
+        "version": "3.14",
         "recipe": {
             "repo": "github.com/symfony/recipes-contrib",
             "branch": "main",
             "version": "3.0",
-            "ref": "d42582ae1bce86fd43491d6264c738b0867f8ffe"
+            "ref": "0a2d420aa6554f632804a3f21624e16314fe8588"
         }
     },
     "webmozart/assert": {
         "version": "1.10.0"
-    },
-    "zenstruck/messenger-test": {
-        "version": "1.11",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "1.7",
-            "ref": "e0d2a904cd584d15bcbb4c4a011549840bc01daf"
-        }
     }
 }

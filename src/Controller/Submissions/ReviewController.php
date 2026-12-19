@@ -18,6 +18,9 @@ use App\IuHandling\Import\ImportService;
 use App\Repository\PostRepository;
 use App\Repository\PostVoteRepository;
 use App\Repository\SubmissionRepository;
+use App\Reviews\SubmissionActivityService;
+use App\Reviews\SubmissionTopicService;
+use App\Utils\DateTime\UtcClock;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,6 +30,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -47,6 +51,7 @@ class ReviewController extends AbstractController
         private readonly PostRepository $postRepository,
         private readonly PostVoteRepository $postVoteRepository,
         private readonly FormFactoryInterface $formFactory,
+        private readonly SubmissionTopicService $submissionTopicService,
     ) {
     }
 
@@ -54,8 +59,12 @@ class ReviewController extends AbstractController
      * @param positive-int $page
      */
     #[Route(path: '/submissions/{page}/', name: 'rt_submissions_list', requirements: ['page' => Requirement::POSITIVE_INT], defaults: ['page' => 1])]
-    public function list(Request $request, int $page): Response
-    {
+    public function list(
+        SubmissionActivityService $activityService,
+        Request $request,
+        int $page,
+        #[CurrentUser] User $user,
+    ): Response {
         if ($this->isGranted('ROLE_ADMIN')) {
             $filter = $request->getSession()->get(self::SESSION_SUBMISSIONS_FILTER);
             if (!$filter instanceof Filter) {
@@ -68,7 +77,7 @@ class ReviewController extends AbstractController
             if ($filterForm->isSubmitted() && $filterForm->isValid()) {
                 $request->getSession()->set(self::SESSION_SUBMISSIONS_FILTER, $filter);
 
-                $this->redirectToRoute('rt_submissions_list', ['page' => $page]);
+                return $this->redirectToRoute('rt_submissions_list', ['page' => $page]);
             }
         } else {
             $filter = new Filter();
@@ -76,11 +85,14 @@ class ReviewController extends AbstractController
             $filterForm = null;
         }
 
+        $summaries = $activityService->getWeeklyPostsSummaries();
         $submissionsPage = $this->submissionRepository->getPage($filter, $page);
 
         return $this->render('submissions/list.html.twig', [
             'filter_form' => $filterForm,
             'submissions_page' => $submissionsPage,
+            'summaries' => $summaries,
+            'unread_counts' => $this->submissionTopicService->getUnreadCounts($user, $submissionsPage->items),
         ]);
     }
 
@@ -101,7 +113,7 @@ class ReviewController extends AbstractController
             $this->entityManager->persist($newTopic);
             $this->entityManager->flush();
 
-            return $this->redirectToReview($submission);
+            return $this->redirectToReviewPost($newTopic);
         }
 
         $topics = [];
@@ -115,7 +127,7 @@ class ReviewController extends AbstractController
                 $this->entityManager->persist($response);
                 $this->entityManager->flush();
 
-                return $this->redirectToReview($submission);
+                return $this->redirectToReviewPost($response);
             }
 
             $topics[] = [
@@ -130,13 +142,32 @@ class ReviewController extends AbstractController
             'fields' => Fields::inIuForm(),
             'new_topic_form' => $newTopicForm,
             'topics' => $topics,
+            'tracker' => $this->submissionTopicService->getPostReadTracker($user, $topics),
+            'timestampUtc' => UtcClock::time(),
         ]);
+    }
+
+    /**
+     * @param positive-int $timestampUtc
+     */
+    #[Route(path: '/mark-topic-read/{id}/{timestampUtc}', name: 'rt_mark_topic_read', requirements: ['timestampUtc' => '[1-9]\d*'])]
+    public function markTopicRead(#[CurrentUser] User $user, #[MapEntity] Post $topic, int $timestampUtc): Response
+    {
+        if (null !== $topic->getParent()) {
+            throw new BadRequestHttpException();
+        }
+
+        $topicRead = $this->submissionTopicService->getPostReadTracker($user, $topic)->markRead($topic, $timestampUtc);
+        $this->entityManager->persist($topicRead);
+        $this->entityManager->flush();
+
+        return $this->redirectToReviewPost($topic);
     }
 
     #[IsGranted('vote', 'post')]
     #[Route(path: '/submission/{id}/vote-post/{postId}/{positive}', name: 'rt_vote_post')]
-    public function votePost(#[MapEntity] Submission $submission, #[MapEntity(id: 'postId')] Post $post, #[CurrentUser] User $user,
-        Request $request, bool $positive): Response
+    public function votePost(#[MapEntity] Submission $submission, #[MapEntity(id: 'postId')] Post $post,
+        #[CurrentUser] User $user, bool $positive): Response
     {
         $votes = $this->postVoteRepository->findFor($user, $post);
         $shouldRecreateVote = 0 === count($votes) || array_first($votes)->isPositive() !== $positive;
@@ -150,12 +181,34 @@ class ReviewController extends AbstractController
         }
         $this->entityManager->flush();
 
-        return $this->redirectToReview($submission);
+        return $this->redirectToReviewPost($post);
     }
 
-    private function redirectToReview(Submission $submission): RedirectResponse
+    #[IsGranted('edit', 'post')]
+    #[Route(path: '/edit-post/{id}', name: 'rt_edit_post')]
+    public function editPost(Request $request, #[MapEntity] Post $post): Response
     {
-        return $this->redirectToRoute('rt_submission_review', ['id' => $submission->getId()]);
+        $form = $this->createForm(PostType::class, $post)->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $post->setEditedUtc(UtcClock::now());
+            $this->entityManager->flush();
+
+            return $this->redirectToReviewPost($post);
+        }
+
+        return $this->render('submissions/post_edit.html.twig', [
+            'post' => $post,
+            'post_form' => $form,
+        ]);
+    }
+
+    private function redirectToReviewPost(Post $post): RedirectResponse
+    {
+        return $this->redirectToRoute('rt_submission_review', [
+            'id' => $post->getSubmission()->getId(),
+            '_fragment' => 'post-'.$post->getId(), // grep-code-post-id-anchor
+        ]);
     }
 
     /**

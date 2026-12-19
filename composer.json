@@ -40,7 +40,6 @@
         "symfony/process": "*",
         "symfony/rate-limiter": "*",
         "symfony/runtime": "*",
-        "symfony/scheduler": "*",
         "symfony/security-bundle": "*",
         "symfony/security-csrf": "*",
         "symfony/serializer": "*",
@@ -74,8 +73,7 @@
         "symfony/stopwatch": "*",
         "symfony/var-dumper": "*",
         "symfony/web-profiler-bundle": "*",
-        "vincentlanglet/twig-cs-fixer": "^3.4.0",
-        "zenstruck/messenger-test": "^1.11"
+        "vincentlanglet/twig-cs-fixer": "^4.2.0"
     },
     "config": {
         "preferred-install": {
@@ -114,7 +112,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.0.*"
+            "require": "8.2.*"
         }
     }
 }

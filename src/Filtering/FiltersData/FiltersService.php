@@ -39,17 +39,17 @@ class FiltersService
     public function getCachedFiltersTplData(): FiltersData
     {
         return $this->cache->get(fn () => new FiltersData(
-            $this->getValuesFilterData(Field::ORDER_TYPES, Field::OTHER_ORDER_TYPES),
+            $this->getValuesFilterData(Field::PRODUCTS, Field::OTHER_PRODUCTS),
             $this->getValuesFilterData(Field::STYLES, Field::OTHER_STYLES),
             $this->getPaymentPlans(),
             $this->getValuesFilterData(Field::FEATURES, Field::OTHER_FEATURES),
-            $this->getValuesFilterData(Field::PRODUCTION_MODELS),
+            $this->getValuesFilterData(Field::OFFERS),
             $this->getOpenFor(),
             $this->getValuesFilterData(Field::LANGUAGES),
             $this->getCountriesFilterData(),
             $this->getStatesFilterData(),
             $this->speciesFilterService->getFilterData(),
-            $this->getInactiveFilterData(),
+            $this->getHiddenFilterData(),
         ), CacheTags::CREATORS, __METHOD__);
     }
 
@@ -81,7 +81,7 @@ class FiltersService
             $item->subitems->sort();
         }
 
-        return FilterData::from($result);
+        return FilterData::from($result, $this->dataService->countActiveCreators());
     }
 
     public function getStatesFilterData(): FilterData
@@ -100,7 +100,7 @@ class FiltersService
             $result->items->addOrIncItem($state, $count);
         }
 
-        return FilterData::from($result);
+        return FilterData::from($result, $this->dataService->countActiveCreators());
     }
 
     /**
@@ -121,7 +121,7 @@ class FiltersService
             $result->items->addComplexItem($offer, $offer, $openCount);
         }
 
-        return FilterData::from($result);
+        return FilterData::from($result, $this->dataService->countActiveCreators());
     }
 
     private function getPaymentPlans(): FilterData
@@ -132,17 +132,17 @@ class FiltersService
         $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_NONE, $stats->getOrDefaultOf(false, 0));
         $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED, $stats->getOrDefaultOf(true, 0));
 
-        return FilterData::from($result);
+        return FilterData::from($result, $this->dataService->countActiveCreators());
     }
 
     /**
      * @throws UnexpectedResultException
      */
-    private function getInactiveFilterData(): FilterData
+    private function getHiddenFilterData(): FilterData
     {
-        $inactiveCount = $this->creatorRepository->countAll() - $this->dataService->countActiveCreators();
+        $hiddenCount = $this->dataService->countAllCreators() - $this->dataService->countActiveCreators();
 
-        return FilterData::from(new MutableFilterData(SpecialItems::newInactive($inactiveCount)));
+        return FilterData::from(new MutableFilterData(SpecialItems::newHidden($hiddenCount)), $this->dataService->countAllCreators());
     }
 
     public function getValuesFilterData(Field $primaryField, ?Field $otherField = null): FilterData
@@ -157,11 +157,11 @@ class FiltersService
             $specialItems[] = SpecialItems::newOther($this->dataService->countActiveCreatorsHavingAnyOf($otherField));
         }
 
-        $specialItems = SpecialItemList::mapFrom($specialItems, SpecialItem::from(...));
+        $specialItems = SpecialItemList::from($specialItems, $this->dataService->countActiveCreators());
 
         $items = ItemList::mapFrom(
             $this->dataService->countDistinctInActiveCreatorsHaving($primaryField),
-            fn (int $count, string $item): Item => new Item($item, $item, $count),
+            fn (int $count, string $item): Item => new Item($item, $item, $count, Item::calcPopular($count, $this->dataService->countActiveCreators())),
         );
 
         return new FilterData($items, $specialItems);

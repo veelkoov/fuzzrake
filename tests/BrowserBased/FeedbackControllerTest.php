@@ -47,13 +47,12 @@ class FeedbackControllerTest extends FuzzrakePantherTestCase
         self::persistAndFlush($creator);
         $this->clearCache();
 
-        self::$client->request('GET', '/index.php/');
+        $this->loadMainPage(1, 1);
         $this->skipCheckListAdultAllowNsfw(1);
 
-        $this->openCreatorCardByClickingOnTheirNameInTheTable($creator->getName());
-        $this->openDataOutdatedPopupFromTheCreatorCard();
-
-        self::$client->clickLink('submit the feedback form');
+        $this->openCreatorCardByClickingOnTheHeader($creator->getLastCreatorId());
+        self::$client->findElement(WebDriverBy::cssSelector("#$expectedCreatorId.creator-card .updates button"))->click();
+        self::$client->clickLink('Submit the feedback form');
 
         self::assertCount(2, self::$client->getWindowHandles());
         $handle = self::$client->getWindowHandles()[1];
@@ -105,7 +104,7 @@ class FeedbackControllerTest extends FuzzrakePantherTestCase
         self::$client->findElement(WebDriverBy::cssSelector('input[value="Other maker\'s information is (partially) outdated"]'))->click();
         self::waitUntilHides($buttonXpath);
         self::assertVisible($noticeCssSel);
-        self::assertSelectorTextContains($noticeCssSel, 'All the information needs to be updated by the makers themselves.');
+        self::assertSelectorTextContains($noticeCssSel, 'Data here is maintained and updated exclusively by the makers now.');
 
         // 6th option
         self::$client->findElement(WebDriverBy::cssSelector('input[value="Report a technical problem/bug with this website"]'))->click();

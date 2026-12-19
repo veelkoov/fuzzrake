@@ -6,6 +6,7 @@ namespace App\Tests\ByNamespace\Filtering\RequestsHandling;
 
 use App\Filtering\RequestsHandling\Choices;
 use App\Filtering\RequestsHandling\FilteredDataProvider;
+use App\Service\DataService;
 use App\Tests\TestUtils\CacheUtils;
 use App\Tests\TestUtils\Cases\FuzzrakeKernelTestCase;
 use App\Tests\TestUtils\UserCreator;
@@ -19,6 +20,15 @@ use Veelkoov\Debris\Sets\StringSet;
 #[Medium]
 class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 {
+    private static function getDataServiceStub(): DataService
+    {
+        $result = self::createStub(DataService::class);
+        $result->method('getCreatorDataById')
+            ->willReturnCallback(fn (int $id) => new Creator(self::getCreatorRepository()->find($id)));
+
+        return $result;
+    }
+
     public function testWorkingWithMinors(): void
     {
         $a1 = UserCreator::get()->setCreatorId('M000001')->setWorksWithMinors(false);
@@ -31,12 +41,12 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: true, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
     }
 
@@ -52,17 +62,17 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3, $a4, $a5, $a6, $a7);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001', self::creatorsListToCreatorIdList($result));
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: false, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001, M000002, M000003, M000004, M000005, M000006, M000007', self::creatorsListToCreatorIdList($result));
     }
 
     /**
-     * @return list<array{int, int, int, int, int}>
+     * @return list<array{int, int, int, int, int, int}>
      */
     public static function paginatedResultsDataProvider(): array
     {
@@ -97,15 +107,15 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::flush();
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsInactive: true, pageNumber: $pageRequested);
+        $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: true, pageNumber: $pageRequested);
 
         $result = $subject->getCreatorsPage($input);
 
-        self::assertSame($numberOfCreators, $result->totalItems); // Sanity check
-        self::assertSame($pageReturned, $result->pageNumber);
-        self::assertSame($pagesCount, $result->totalPages);
+        self::assertSame($numberOfCreators, $result->totalItems, "Expected $numberOfCreators creators.");
+        self::assertSame($pagesCount, $result->totalPages, "Expected $pagesCount pages.");
+        self::assertSame($pageReturned, $result->pageNumber, "Expected page number $pageReturned.");
 
         $first = Parse::int(array_first($result->items)?->getCity() ?? '0');
         $last = Parse::int(array_last($result->items)?->getCity() ?? '0');
@@ -124,10 +134,10 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
         return implode(', ', arr_sortl($creatorIds));
     }
 
-    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsInactive, int $pageNumber): Choices
+    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsHidden, int $pageNumber): Choices
     {
         $none = new StringSet()->freeze();
 
-        return new Choices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $isAdult, $wantsSfw, $wantsInactive, creatorMode: false, pageNumber: $pageNumber);
+        return new Choices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $isAdult, $wantsSfw, $wantsHidden, creatorMode: false, pageNumber: $pageNumber);
     }
 }

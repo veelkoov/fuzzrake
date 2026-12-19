@@ -4,6 +4,14 @@
 
 {% set creator_s = creators|length > 1 ? 'makers' : 'maker' %}
 
+{% macro pretty_url(creator) %}
+    {{- url('rt_creator', {creatorId: creator.creatorId}, true)|replace({'//': ''}) -}}
+{% endmacro %}
+
+{% macro ugly_url(creator) %}
+    {{- url('rt_creator', {creatorId: creator.creatorId}) -}}
+{% endmacro %}
+
 {% block body %}
     <h1>{{ block('title') }}</h1>
 
@@ -14,12 +22,13 @@
             <h5>Markdown text</h5>
 
             <p class="user-select-all">
+                {#- Remove leading space -#}
                 # Fursuit {{ creator_s }} added
 
                 <br><br>
 
                 {% for creator in creators %}
-                    - [getfursu.it/#{{ creator.creatorId }}](https://getfursu.it/#{{ creator.creatorId }})
+                    - [{{ _self.pretty_url(creator) }}]({{ _self.ugly_url(creator) }})
                     {% if '' != creator.tumblrUrl %}
                         {{ creator.tumblrUrl|tumblr_at }}
                     {% endif %}
@@ -28,10 +37,11 @@
 
                 <br>
 
-                Join/see all recently joined: [getfursu.it/new](https://getfursu.it/new)
+                The submission process is changing. Read more: [getfursu.it/reviews-labels](https://getfursu.it/reviews-labels). Join/see all recently joined: [getfursu.it/new](https://getfursu.it/new). Follow socials for updates: [getfursu.it/contact](https://getfursu.it/contact).
             </p>
 
             <h5>Hashtags</h5>
+
             <p><i>#<span class="user-select-all">fursuit maker</span> #<span class="user-select-all">furry</span></i></p>
 
             <h4>Mastodon</h4>
@@ -40,7 +50,7 @@
                 Fursuit {{ creator_s }} added:<br>
 
                 {% for creator in creators %}
-                    - https://getfursu.it/#{{ creator.creatorId }}
+                    - {{ _self.ugly_url(creator) }}
 
                     {% if '' != creator.mastodonUrl %}
                         {{ creator.mastodonUrl|mastodon_at }}
@@ -51,7 +61,7 @@
 
                 <br>
 
-                Join/see all recently joined: https://getfursu.it/new
+                The submission process is changing. Read more: https://getfursu.it/reviews-labels . Join/see all recently joined: https://getfursu.it/new . Follow socials for updates: https://getfursu.it/contact .
 
                 <br><br>
 
@@ -66,7 +76,7 @@
                 Fursuit {{ creator_s }} added:<br>
 
                 {% for creator in creators %}
-                    - https://getfursu.it/#{{ creator.creatorId }}
+                    - {{ _self.ugly_url(creator) }}
 
                     {% if '' != creator.blueskyUrl %}
                         {{ creator.blueskyUrl|bluesky_at }}
@@ -77,41 +87,53 @@
 
                 &nbsp;<br>
 
-                Join/see all recently joined: https://getfursu.it/new
+                The submission process is changing. Read more: https://getfursu.it/reviews-labels . Join/see all recently joined: https://getfursu.it/new . Follow socials for updates: https://getfursu.it/contact .
 
                 <br>&nbsp;<br>
 
                 <i>#fursuitmaker #furry</i>
             </p>
 
-            <h4>Twitter</h4>
+            <h4 class="pt-4">Twitter</h4>
 
             <p class="user-select-all">
-                Fursuit {{ creator_s }} added:<br>
+                <strong>TUMBLR_LINK_HERE</strong>
 
                 {% for creator in creators %}
-                    - https://getfursu.it/#{{ creator.creatorId }}
-
                     {% if '' != creator.twitterUrl %}
                         <span class="user-select-all">@{{ creator.twitterUrl|split('/')[3] }}</span>
                     {% endif %}
-
-                    <br>
                 {% endfor %}
-
-                <br>
-
-                Join/see all recently joined: https://getfursu.it/new
-
-                <br><br>
 
                 <i>#fursuitmaker #furry</i>
             </p>
 
             <h4 class="pt-4">Instagram</h4>
 
-            <h5>Tags and hashtags</h5>
+            <p class="user-select-all p-4 border-1 border border-dark-subtle">
+                Fursuit {{ creator_s }} added:<br><br>
+
+                {% for creator in creators %}
+                - getfursu.it/c/<strong class="font-monospace">{{ creator.creatorId }}</strong><br>
+                {% endfor %}
+
+                <br>
+
+                The submission process is changing.<br>
+                Read more: <strong>getfursu.it/reviews-labels</strong><br><br>
+                Join/see all recently joined: <strong>getfursu.it/new</strong><br><br>
+                Follow socials for updates: <strong>getfursu.it/contact</strong>
+            </p>
+
+            <h5>Comment</h5>
+
             <p class="user-select-all">
+                <strong>TUMBLR_LINK_HERE</strong>
+
+                The submission process is changing. Read more: getfursu.it/reviews-labels .
+                Join/see all recently joined: getfursu.it/new .
+                Follow socials for updates: getfursu.it/contact .
+
                 {% for creator in creators %}
                     {% if '' != creator.instagramUrl %}
                         @{{ creator.instagramUrl|split('/')[3] }}

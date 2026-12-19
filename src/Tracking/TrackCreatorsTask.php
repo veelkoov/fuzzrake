@@ -6,6 +6,7 @@ namespace App\Tracking;
 
 use App\Repository\CreatorRepository;
 use App\Repository\CreatorUrlRepository;
+use App\Service\Cache;
 use App\Utils\Creator\CreatorList;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\Enforce;
@@ -21,7 +22,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
-use Veelkoov\Debris\Lists\IntList;
+use Veelkoov\Debris\Vecs\IntVec;
 
 final class TrackCreatorsTask
 {
@@ -29,7 +30,7 @@ final class TrackCreatorsTask
     public const int MAX_RETRIES = 1;
 
     public function __construct(
-        #[Autowire(service: 'monolog.logger.tracking')]
+        #[Autowire(service: 'monolog.logger.fuzzrake.tracking')]
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $entityManager,
         private readonly CreatorUrlRepository $creatorUrlRepository,
@@ -54,7 +55,7 @@ final class TrackCreatorsTask
 
         foreach ($idChunks as $idChunk) {
             $this->messageBus->dispatch(new TrackCreatorsV1(
-                new IntList($idChunk),
+                new IntVec($idChunk),
                 $message->retriesLimit,
                 $message->refetchPages,
             ));
@@ -76,6 +77,10 @@ final class TrackCreatorsTask
 
         $failedIds = $this->trackAndGetFailedIds($creators, $message->retryAllowed(), $message->refetchPages);
 
+        $successfulIds = $message->idsOfCreators->minusAll($failedIds);
+        $individualCreatorTagsToInvalidate = iter_mapl($successfulIds, CacheTags::creatorWithId(...));
+        $this->messageBus->dispatch(new InvalidateCacheTagsV1(...$individualCreatorTagsToInvalidate));
+
         $this->handleFailedIds($failedIds, $message);
 
         // Clear cache if retries are not allowed (tracked must have been updated), or at least one creator was updated.
@@ -89,7 +94,7 @@ final class TrackCreatorsTask
     /**
      * @throws ExceptionInterface
      */
-    private function handleFailedIds(IntList $failedIds, TrackCreatorsV1 $message): void
+    private function handleFailedIds(IntVec $failedIds, TrackCreatorsV1 $message): void
     {
         if ($failedIds->isEmpty()) {
             return;
@@ -109,9 +114,9 @@ final class TrackCreatorsTask
         );
     }
 
-    private function trackAndGetFailedIds(CreatorList $creators, bool $retryAllowed, bool $refetchPages): IntList
+    private function trackAndGetFailedIds(CreatorList $creators, bool $retryAllowed, bool $refetchPages): IntVec
     {
         return $creators->filterNot(fn (Creator $creator) => $this->tracker->track($creator, $retryAllowed,
-            $refetchPages))->mapInto(static fn (Creator $creator) => Enforce::int($creator->getId()), new IntList());
+            $refetchPages))->mapInto(new IntVec(), static fn (Creator $creator) => Enforce::int($creator->getId()));
     }
 }

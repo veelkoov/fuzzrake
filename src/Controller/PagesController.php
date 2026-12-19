@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
+// TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-misc-changes-part-3#shortcuts-for-template-and-redirect-routes
 class PagesController extends AbstractController
 {
     #[Route(path: '/info', name: 'rt_info')]
@@ -70,5 +71,12 @@ class PagesController extends AbstractController
     public function shouldKnow(): Response
     {
         return $this->render('pages/should_know.html.twig', []);
+    }
+
+    #[Route('reviews-labels', name: 'rt_reviews_and_labels')]
+    #[Cache(maxage: 3600, public: true)]
+    public function reviewsAndLabels(): Response
+    {
+        return $this->render('pages/reviews_and_labels.html.twig');
     }
 }

@@ -6,8 +6,8 @@ namespace App\Tests\ByNamespace\Controller;
 
 use App\Data\Definitions\Features;
 use App\Data\Definitions\Fields\Field;
-use App\Data\Definitions\OrderTypes;
-use App\Data\Definitions\ProductionModels;
+use App\Data\Definitions\Offers;
+use App\Data\Definitions\Products;
 use App\Tests\TestUtils\Cases\FuzzrakeWebTestCase;
 use App\Tests\TestUtils\UserCreator;
 use PHPUnit\Framework\Attributes\Medium;
@@ -23,6 +23,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
             ->setSpeciesDoes(['Wolves'])
             ->setSpeciesDoesnt(['Coyotes'])
         );
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
 
@@ -30,39 +31,40 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorTextContains('h1#data-statistics', 'Data statistics');
     }
 
-    public function testInactiveCreatorsDontCount(): void
+    public function testHiddenCreatorsDontCount(): void
     {
         $a1 = UserCreator::get()
             ->setName('A1')
             ->setCreatorId('TEST0041')
             ->setFeatures([Features::FOLLOW_ME_EYES])
-            ->setProductionModels([ProductionModels::STANDARD_COMMISSIONS])
+            ->setOffers([Offers::STANDARD_COMMISSIONS])
             ->setCountry('CZ')
         ;
         $a2 = UserCreator::get()
             ->setName('A2')
             ->setCreatorId('TEST0042')
             ->setFeatures([Features::FOLLOW_ME_EYES])
-            ->setOrderTypes([OrderTypes::FULL_DIGITIGRADE])
+            ->setProducts([Products::FULL_DIGITIGRADE])
             ->setCountry('SK')
         ;
         $a3 = UserCreator::get()
             ->setName('A3')
             ->setCreatorId('TEST0043')
-            ->setProductionModels([ProductionModels::STANDARD_COMMISSIONS])
-            ->setInactiveReason('Hidden')
+            ->setOffers([Offers::STANDARD_COMMISSIONS])
+            ->setHiddenReason('Hidden')
             ->setCountry('IT')
         ;
 
         self::persistAndFlush($a1, $a2, $a3);
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
         $crawler = self::$client->getCrawler();
 
         self::assertResponseStatusCodeIs(200);
         self::assertRowValueEquals('2 (100.00%)', Features::FOLLOW_ME_EYES, $crawler);
-        self::assertRowValueEquals('1 (50.00%)', ProductionModels::STANDARD_COMMISSIONS, $crawler);
-        self::assertRowValueEquals('1 (50.00%)', OrderTypes::FULL_DIGITIGRADE, $crawler);
+        self::assertRowValueEquals('1 (50.00%)', Offers::STANDARD_COMMISSIONS, $crawler);
+        self::assertRowValueEquals('1 (50.00%)', Products::FULL_DIGITIGRADE, $crawler);
         self::assertRowValueEquals('2 (100.00%)', 'Unknown', $crawler->filterXPath('//h1[text()="Styles"]')->nextAll()->first());
         self::assertRowValueEquals('2 (100.00%)', 'Total', $crawler->filterXPath('//h1[text()="Commission status"]')->nextAll()->first());
         self::assertRowValueEquals('2 (100.00%)', Field::NAME->value, $crawler);
@@ -92,6 +94,7 @@ class StatisticsControllerTest extends FuzzrakeWebTestCase
         $creator5 = UserCreator::get()->setCreatorId('TEST009')->setFormerCreatorIds([]);
 
         self::persistAndFlush($creator3, $creator4, $creator5);
+        self::clearCache();
 
         self::$client->request('GET', '/stats');
         $crawler = self::$client->getCrawler();

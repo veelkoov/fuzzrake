@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Controller\Utils\CreatorByCreatorIdTrait;
 use App\Filtering\FiltersData\FiltersService;
 use App\Filtering\RequestsHandling\FilteredDataProvider;
 use App\Filtering\RequestsHandling\RequestParser;
 use App\Repository\CreatorRepository;
 use App\Service\DataService;
 use App\Utils\Creator\CreatorId;
-use App\Utils\Creator\SmartAccessDecorator as Creator;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
@@ -22,8 +20,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends AbstractController
 {
-    use CreatorByCreatorIdTrait;
-
     public function __construct(
         private readonly CreatorRepository $creatorRepository,
         private readonly FilteredDataProvider $filtered,
@@ -57,35 +53,13 @@ class MainController extends AbstractController
     public function newCreators(): Response
     {
         return $this->render('main/new.html.twig', [
-            'creators' => Creator::wrapAll($this->creatorRepository->getNewWithLimit()),
+            'creators' => [...$this->dataService->getCreatorsDataByIds($this->creatorRepository->getNewIds())],
         ]);
     }
 
-    #[Route(path: '/htmx/main/creator-card/{creatorId}', name: 'rt_htmx_main_creator_card')]
+    #[Route(path: '/htmx/main/creators-list', name: 'rt_htmx_main_creators_list')]
     #[Cache(maxage: 900, public: true)]
-    public function creatorCard(string $creatorId): Response
-    {
-        $creator = $this->getCreatorByCreatorIdOrThrow404($creatorId);
-
-        return $this->render('main/htmx/creator_card.html.twig', [
-            'creator' => $creator,
-        ]);
-    }
-
-    #[Route(path: '/htmx/main/updates-dialog/{creatorId}', name: 'rt_htmx_main_updates_dialog')]
-    #[Cache(maxage: 900, public: true)]
-    public function updatesDialog(string $creatorId): Response
-    {
-        $creator = $this->getCreatorByCreatorIdOrThrow404($creatorId);
-
-        return $this->render('main/htmx/updates_dialog.html.twig', [
-            'creator' => $creator,
-        ]);
-    }
-
-    #[Route(path: '/htmx/main/creators-in-table', name: 'rt_htmx_main_creators_in_table')]
-    #[Cache(maxage: 900, public: true)]
-    public function htmxCreatorsInTable(Request $request): Response
+    public function htmxCreatorsList(Request $request): Response
     {
         try {
             $choices = $this->requestParser->getChoices($request);
@@ -97,9 +71,9 @@ class MainController extends AbstractController
                 $searchedCreatorId = '';
             }
 
-            return $this->render('main/htmx/creators_in_table.html.twig', [
-                'creators_page'        => $creatorsPage,
-                'searched_creator_id'  => $searchedCreatorId,
+            return $this->render('main/parts/creators_list_v2.html.twig', [
+                'creators_page'       => $creatorsPage,
+                'searched_creator_id' => $searchedCreatorId,
             ]);
         } catch (InvalidArgumentException $exception) {
             return throw new BadRequestException(previous: $exception);

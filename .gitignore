@@ -1,8 +1,13 @@
+/config/reference.php
+/config/schema.json
+
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
 /.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
+/config/secrets/*/*.decrypt.private.php
+!/config/secrets/dev/dev.decrypt.private.php
+!/config/secrets/test/test.decrypt.private.php
 /public/bundles/
 /var/
 /vendor/
@@ -27,6 +32,7 @@ yarn-error.log
 ###< friendsofphp/php-cs-fixer ###
 
 ###> vincentlanglet/twig-cs-fixer ###
+/.twig-cs-fixer.php
 /.twig-cs-fixer.cache
 ###< vincentlanglet/twig-cs-fixer ###
 
@@ -36,3 +42,4 @@ yarn-error.log
 /.idea/
 /db_dump/*
 !/db_dump/.gitkeep
+/.pnpm-store

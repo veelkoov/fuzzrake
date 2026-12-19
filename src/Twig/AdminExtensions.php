@@ -6,11 +6,12 @@ namespace App\Twig;
 
 use App\Data\Definitions\Fields\Field;
 use App\Entity\Creator as CreatorE;
+use App\IuHandling\Import\ImportData;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
-use App\Utils\DataQuery;
 use App\Utils\StrUtils;
 use Composer\Pcre\Preg;
 use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
 
 class AdminExtensions
 {
@@ -18,7 +19,7 @@ class AdminExtensions
     public function smartFilter(Creator|CreatorE $creator): Creator
     {
         if (!$creator instanceof Creator) {
-            $creator = Creator::wrap($creator);
+            $creator = new Creator($creator);
         }
 
         return $creator;
@@ -95,12 +96,13 @@ class AdminExtensions
         return Preg::replace('~^https://www\.tumblr\.com/([^/#?]+).*$~', '@$1 _FIX_', $tumblrUrl);
     }
 
-    /**
-     * @param list<string> $input
-     */
-    #[AsTwigFilter('filter_by_query')]
-    public function filterFilterByQuery(array $input, DataQuery $query): string
+    #[AsTwigFunction('submission_row_classes')]
+    public function submissionRowClasses(ImportData $importData, Field $field): string
     {
-        return implode(', ', $query->filterList($input));
+        return ($importData->submittedDifferent($field) ? 'submitted-different' : 'submitted-same')
+            .' '.($importData->fixesApplied($field) ? 'fixes-applied' : 'not-fixed')
+            .' '.($importData->isChanging($field) ? 'changing' : 'not-changing')
+            .' '.($field->isInIuForm() ? 'in-iu-form' : 'automated')
+            .' '.($field->isFreeForm() ? 'free-form' : 'structured');
     }
 }

@@ -17,11 +17,14 @@ use App\Utils\Json;
 use App\ValueObject\CacheTags;
 use App\ValueObject\MainPageStats;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\UnexpectedResultException;
+use Generator;
 use Psr\Log\LoggerInterface;
 use Veelkoov\Debris\Maps\Pair;
 use Veelkoov\Debris\Maps\StringToInt;
 use Veelkoov\Debris\Sets\StringSet;
+use Veelkoov\Debris\Vecs\IntVec;
 
 class DataService
 {
@@ -31,6 +34,7 @@ class DataService
         private readonly CreatorVolatileDataRepository $avdRepository,
         private readonly CreatorOfferStatusRepository $cosRepository,
         private readonly EventRepository $eventRepository,
+        private readonly EntityManagerInterface $entityManager,
         private readonly Cache $cache,
         private readonly LoggerInterface $logger,
     ) {
@@ -69,6 +73,11 @@ class DataService
     public function countActiveCreators(): int
     {
         return $this->cache->get(fn () => $this->creatorRepository->countActive(), CacheTags::CREATORS, __METHOD__);
+    }
+
+    public function countAllCreators(): int
+    {
+        return $this->cache->get(fn () => $this->creatorRepository->countAll(), CacheTags::CREATORS, __METHOD__);
     }
 
     public function getCountries(): StringSet
@@ -128,8 +137,8 @@ class DataService
         return $this->cache->get(function (): StringToInt {
             $result = StringToInt::fromKeys(Fields::inStats()->names(), fn () => 0);
 
-            foreach ($this->creatorRepository->getActivePaged() as $creatorE) {
-                $creator = Creator::wrap($creatorE);
+            foreach ($this->creatorRepository->getIds(false) as $id) {
+                $creator = $this->getCreatorDataById($id);
 
                 foreach (Fields::inStats() as $field) {
                     if (Field::FORMER_MAKER_IDS === $field) {
@@ -172,31 +181,60 @@ class DataService
         }, CacheTags::TRACKING, __METHOD__);
     }
 
-    public function getCreatorsPublicDataJsonString(): string
+    public function getCreatorsPublicDataJsonString(bool $includeHidden): string
     {
-        return $this->cache->get(function (): string {
+        return $this->cache->get(function () use ($includeHidden): string {
             $result = '[';
             $empty = true;
 
-            foreach ($this->creatorRepository->getAllPaged() as $creatorE) {
+            foreach ($this->getCreatorsData($includeHidden) as $creator) {
                 if ($empty) {
                     $empty = false;
                 } else {
                     $result .= ',';
                 }
 
-                $result .= Json::encode(Creator::wrap($creatorE));
+                $result .= Json::encode($creator->getPublicData());
             }
 
             $result .= ']';
 
             return $result;
-        }, CacheTags::CREATORS, __METHOD__);
+        }, CacheTags::CREATORS, [__METHOD__, $includeHidden]);
     }
 
     public function getLatestEventTimestamp(): ?DateTimeImmutable
     {
+        // TODO: https://github.com/veelkoov/fuzzrake/issues/186
         return $this->cache->get(fn () => $this->eventRepository->getLatestEventTimestamp(),
-            [CacheTags::CREATORS, CacheTags::TRACKING], __METHOD__); // TODO: https://github.com/veelkoov/fuzzrake/issues/251);
+            [CacheTags::CREATORS, CacheTags::TRACKING], __METHOD__);
+    }
+
+    public function getCreatorDataById(int $id): Creator
+    {
+        return $this->cache->get(function () use ($id): Creator {
+            $entity = $this->creatorRepository->getCompleteById($id);
+            $this->entityManager->detach($entity);
+
+            return new Creator($entity);
+        }, CacheTags::creatorWithId($id), [__METHOD__, $id]);
+    }
+
+    /**
+     * @return Generator<Creator>
+     */
+    public function getCreatorsDataByIds(IntVec $ids): Generator
+    {
+        foreach ($ids as $id) {
+            yield $this->getCreatorDataById($id);
+        }
+    }
+
+    /**
+     * @return Generator<Creator>
+     */
+    public function getCreatorsData(bool $includeHidden): Generator
+    {
+        return $this->getCreatorsDataByIds($this->creatorRepository->getIds($includeHidden));
     }
 }

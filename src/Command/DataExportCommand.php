@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Data\Definitions\Fields\Fields;
-use App\Entity\Creator as CreatorE;
-use App\Repository\CreatorRepository;
-use App\Utils\Creator\SmartAccessDecorator as Creator;
-use App\Utils\Json;
+use App\Service\DataService;
 use App\Utils\StrUtils;
-use Generator;
 use InvalidArgumentException;
 use JsonException;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -28,7 +24,7 @@ use Symfony\Component\Filesystem\Filesystem;
 final class DataExportCommand
 {
     public function __construct(
-        private readonly CreatorRepository $creatorRepository,
+        private readonly DataService $dataService,
     ) {
     }
 
@@ -38,19 +34,13 @@ final class DataExportCommand
     public function __invoke(
         SymfonyStyle $io,
         #[Option]
-        bool $onlyPublic = true,
-        #[Option]
-        bool $onlyActive = true,
+        bool $includeHidden = false,
         #[Option(suggestedValues: ['xlsx', 'json'])]
         string $format = 'xlsx',
     ): int {
-        $generator = $onlyActive
-            ? $this->creatorRepository->getActivePaged()
-            : $this->creatorRepository->getAllPaged();
-
         match (strtolower($format)) {
-            'xlsx' => $this->exportToXlsx($onlyPublic, $generator),
-            'json' => $this->exportToJson($onlyPublic, $generator),
+            'xlsx' => $this->exportToXlsx($includeHidden),
+            'json' => $this->exportToJson($includeHidden),
             default => throw new InvalidArgumentException("Unknown format: '$format'."),
         };
 
@@ -59,27 +49,20 @@ final class DataExportCommand
         return Command::SUCCESS;
     }
 
-    /**
-     * @param Generator<CreatorE> $generator
-     */
-    private function exportToXlsx(bool $onlyPublic, Generator $generator): void
+    private function exportToXlsx(bool $includeHidden): void
     {
-        $fieldsList = $onlyPublic ? Fields::public() : Fields::all();
-
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
         $col = 1;
-        foreach ($fieldsList as $field) {
+        foreach (Fields::public() as $field) {
             $sheet->getCell([$col++, 1])->setValue($field->value);
         }
 
         $row = 2;
-        foreach ($generator as $creatorE) {
-            $creator = Creator::wrap($creatorE);
-
+        foreach ($this->dataService->getCreatorsData($includeHidden) as $creator) {
             $col = 1;
-            foreach ($fieldsList as $field) {
+            foreach (Fields::public() as $field) {
                 $sheet->getCell([$col++, $row])->setValue(StrUtils::asStr($creator->get($field)));
             }
 
@@ -91,28 +74,11 @@ final class DataExportCommand
     }
 
     /**
-     * @param Generator<CreatorE> $generator
-     *
      * @throws JsonException
      */
-    private function exportToJson(bool $onlyPublic, Generator $generator): void
+    private function exportToJson(bool $includeHidden): void
     {
-        $json = '[';
-
-        $empty = true;
-        foreach ($generator as $creatorE) {
-            if ($empty) {
-                $empty = false;
-            } else {
-                $json .= ',';
-            }
-
-            $creator = Creator::wrap($creatorE);
-
-            $json .= Json::encode($onlyPublic ? $creator->getPublicData() : $creator->getAllData());
-        }
-
-        $json .= ']';
+        $json = $this->dataService->getCreatorsPublicDataJsonString($includeHidden);
 
         new Filesystem()->dumpFile('getfursu.it_data.json', $json);
     }

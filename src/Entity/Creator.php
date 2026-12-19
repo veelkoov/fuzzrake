@@ -12,6 +12,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Event\PreFlushEventArgs;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 use LogicException;
 use Override;
 use Stringable;
@@ -58,13 +59,13 @@ class Creator implements Stringable
     private ?Ages $ages = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $productionModelsComment = '';
+    private string $offersComment = '';
 
     #[ORM\Column(type: Types::TEXT)]
     private string $stylesComment = '';
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $orderTypesComment = '';
+    private string $productsComment = '';
 
     #[ORM\Column(type: Types::TEXT)]
     private string $featuresComment = '';
@@ -85,7 +86,7 @@ class Creator implements Stringable
     private string $paymentMethods = '';
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $currenciesAccepted = '';
+    private string $pricesIn = '';
 
     #[ORM\Column(type: Types::TEXT)]
     private string $speciesComment = '';
@@ -99,8 +100,8 @@ class Creator implements Stringable
     #[ORM\Column(type: Types::TEXT)]
     private string $notes = '';
 
-    #[ORM\Column(type: Types::TEXT)]
-    private string $inactiveReason = '';
+    #[ORM\Column(name: 'inactive_reason', type: Types::TEXT)] // TODO: Rename DB column
+    private string $hiddenReason = '';
 
     #[ORM\OneToOne(targetEntity: CreatorVolatileData::class, mappedBy: 'creator', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?CreatorVolatileData $volatileData = null;
@@ -139,6 +140,12 @@ class Creator implements Stringable
     #[ORM\OneToMany(targetEntity: CreatorSpecie::class, mappedBy: 'creator', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $species;
 
+    /**
+     * @var Collection<int, CreatorLabel>
+     */
+    #[ORM\OneToMany(targetEntity: CreatorLabel::class, mappedBy: 'creator', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $labels;
+
     public function __construct(User $user)
     {
         $this->setUser($user);
@@ -148,6 +155,7 @@ class Creator implements Stringable
         $this->creatorIds = new ArrayCollection();
         $this->values = new ArrayCollection();
         $this->species = new ArrayCollection();
+        $this->labels = new ArrayCollection();
     }
 
     #[Override]
@@ -273,14 +281,14 @@ class Creator implements Stringable
         return $this;
     }
 
-    public function getProductionModelsComment(): string
+    public function getOffersComment(): string
     {
-        return $this->productionModelsComment;
+        return $this->offersComment;
     }
 
-    public function setProductionModelsComment(string $productionModelsComment): self
+    public function setOffersComment(string $offersComment): self
     {
-        $this->productionModelsComment = $productionModelsComment;
+        $this->offersComment = $offersComment;
 
         return $this;
     }
@@ -297,14 +305,14 @@ class Creator implements Stringable
         return $this;
     }
 
-    public function getOrderTypesComment(): string
+    public function getProductsComment(): string
     {
-        return $this->orderTypesComment;
+        return $this->productsComment;
     }
 
-    public function setOrderTypesComment(string $orderTypesComment): self
+    public function setProductsComment(string $productsComment): self
     {
-        $this->orderTypesComment = $orderTypesComment;
+        $this->productsComment = $productsComment;
 
         return $this;
     }
@@ -381,14 +389,14 @@ class Creator implements Stringable
         return $this;
     }
 
-    public function getCurrenciesAccepted(): string
+    public function getPricesIn(): string
     {
-        return $this->currenciesAccepted;
+        return $this->pricesIn;
     }
 
-    public function setCurrenciesAccepted(string $currenciesAccepted): self
+    public function setPricesIn(string $pricesIn): self
     {
-        $this->currenciesAccepted = $currenciesAccepted;
+        $this->pricesIn = $pricesIn;
 
         return $this;
     }
@@ -441,14 +449,14 @@ class Creator implements Stringable
         return $this;
     }
 
-    public function getInactiveReason(): string
+    public function getHiddenReason(): string
     {
-        return $this->inactiveReason;
+        return $this->hiddenReason;
     }
 
-    public function setInactiveReason(string $inactiveReason): self
+    public function setHiddenReason(string $hiddenReason): self
     {
-        $this->inactiveReason = $inactiveReason;
+        $this->hiddenReason = $hiddenReason;
 
         return $this;
     }
@@ -618,7 +626,7 @@ class Creator implements Stringable
     #[ORM\PreFlush]
     public function preFlush(PreFlushEventArgs $event): void
     {
-        SmartAccessDecorator::wrap($this)->assureNsfwSafety();
+        new SmartAccessDecorator($this)->assureNsfwSafety();
     }
 
     //
@@ -674,6 +682,34 @@ class Creator implements Stringable
         foreach ($formerCreatorIdsToSet as $creatorId) {
             $this->addCreatorId($creatorId);
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CreatorLabel>
+     */
+    public function getLabels(): Collection
+    {
+        return $this->labels;
+    }
+
+    public function addLabel(CreatorLabel $label): self
+    {
+        if (!$this->labels->contains($label)) {
+            $this->labels->add($label);
+
+            if ($label->creator !== $this) {
+                throw new InvalidArgumentException('CreatorLabel must belong to this creator.');
+            }
+        }
+
+        return $this;
+    }
+
+    public function removeLabel(CreatorLabel $label): self
+    {
+        $this->labels->removeElement($label);
 
         return $this;
     }

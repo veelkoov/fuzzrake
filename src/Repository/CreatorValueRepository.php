@@ -42,7 +42,7 @@ class CreatorValueRepository extends ServiceEntityRepository
             SELECT COUNT(DISTINCT d_c)
             FROM \App\Entity\CreatorValue AS d_cv
             JOIN d_cv.creator AS d_c
-            WHERE d_c.inactiveReason = :empty
+            WHERE d_c.hiddenReason = :empty
             AND d_cv.fieldName IN (:fieldNames)
         ')
             ->setParameter('fieldNames', $fieldNames)
@@ -58,7 +58,7 @@ class CreatorValueRepository extends ServiceEntityRepository
             SELECT d_cv.value AS value, COUNT(d_cv.value) AS count
             FROM \App\Entity\CreatorValue AS d_cv
             JOIN d_cv.creator AS d_c
-            WHERE d_c.inactiveReason = :empty
+            WHERE d_c.hiddenReason = :empty
             AND d_cv.fieldName = :fieldName
             GROUP BY d_cv.value
         ')

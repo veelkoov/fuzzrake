@@ -1,0 +1,8 @@
+User sent the following message using the "Help requests & questions" form:
+
+{{ message.contents }}
+
+-----
+{% for creator in creators %}
+{{ url('rt_creator', {creatorId: creator.creatorId}) }}
+{% endfor %}

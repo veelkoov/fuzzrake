@@ -6,15 +6,18 @@ namespace App\Filtering\RequestsHandling;
 
 use App\Repository\CreatorRepository;
 use App\Service\Cache;
+use App\Service\DataService;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\Pagination\ItemsPage;
 use App\Utils\Pagination\Pagination;
 use App\ValueObject\CacheTags;
+use Doctrine\ORM\Query;
 
 class FilteredDataProvider
 {
     public function __construct(
         private readonly CreatorRepository $repository,
+        private readonly DataService $dataService,
         private readonly Cache $cache,
     ) {
     }
@@ -25,7 +28,7 @@ class FilteredDataProvider
     public function getCreatorsPage(Choices $choices): ItemsPage
     {
         return $this->cache->get(
-            fn () => $this->filterCreatorsBy($choices),
+            fn () => $this->filterCreatorsBy($choices, $choices->pageNumber),
             CacheTags::CREATORS,
             [__METHOD__, $choices->getCacheDigest()],
         );
@@ -34,46 +37,29 @@ class FilteredDataProvider
     /**
      * @return ItemsPage<Creator>
      */
-    private function filterCreatorsBy(Choices $choices): ItemsPage
+    private function filterCreatorsBy(Choices $choices, int $pageNumber): ItemsPage
     {
-        $pagesCount = null;
+        $builder = $this->repository->createQueryBuilder('d_c')
+            ->leftJoin('d_c.volatileData', 'd_cvd')->addSelect('d_cvd'); // One-to-one, nullable, hydrated always anyway
+        $appender = new QueryChoicesAppender($choices);
+        $appender->applyChoices($builder);
 
-        do {
-            $choices = $this->getChoicesWithFixedPageNumber($choices, $pagesCount);
+        $query = $builder->getQuery();
+        /** @var Query<null, array{0: \App\Entity\Creator, 1: int}> $query */
 
-            $appender = new QueryChoicesAppender($choices);
-            $paginator = $this->repository->getFiltered($appender);
+        // @phpstan-ignore-next-line varTag.type
+        $page = Pagination::getExistingPage($query, $pageNumber);
 
-            $pagesCount = Pagination::countPages($paginator, $choices->pageSize);
-        } while ($choices->pageNumber > $pagesCount);
-
-        $creators = iter_mapl($paginator,
+        $creators = iter_mapl($page,
             // grep-code-cannot-use-coalesce-in-doctrine-order-by
-            static fn (array $creatorAndOrderColumns) => Creator::wrap($creatorAndOrderColumns[0]),
+            fn (array $creatorAndOrderColumns) => $this->dataService->getCreatorDataById($creatorAndOrderColumns[0]->getId() ?? 0),
         );
 
         return new ItemsPage(
             $creators,
-            $paginator->count(),
-            $choices->pageNumber,
-            $pagesCount,
+            $page->getTotalCount(),
+            $page->getPageNumber(),
+            $page->getPageCount(),
         );
-    }
-
-    private function getChoicesWithFixedPageNumber(Choices $choices, ?int $lastPageNumber): Choices
-    {
-        if ($choices->pageNumber < 1) {
-            $newPageNumber = 1;
-        } elseif (null !== $lastPageNumber && $choices->pageNumber > $lastPageNumber) {
-            $newPageNumber = $lastPageNumber;
-        } else {
-            $newPageNumber = $choices->pageNumber;
-        }
-
-        if ($choices->pageNumber !== $newPageNumber) {
-            $choices = $choices->changePage($newPageNumber);
-        }
-
-        return $choices;
     }
 }

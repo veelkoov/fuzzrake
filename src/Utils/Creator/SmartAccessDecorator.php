@@ -10,8 +10,10 @@ use App\Data\Definitions\Fields\Fields;
 use App\Data\Definitions\Fields\FieldsList;
 use App\Data\Definitions\Fields\ValidationGroups;
 use App\Data\FieldValue;
+use App\Data\LabelType;
 use App\Entity\Creator as CreatorE;
 use App\Entity\CreatorId;
+use App\Entity\CreatorLabel;
 use App\Entity\CreatorUrl;
 use App\Entity\CreatorValue;
 use App\Entity\CreatorVolatileData;
@@ -28,6 +30,7 @@ use App\Utils\Parse;
 use App\Utils\StrUtils;
 use App\Validator\StrListLength;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\Collection;
 use InvalidArgumentException;
 use JsonSerializable;
 use Override;
@@ -38,6 +41,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Veelkoov\Debris\Vecs\StringVec;
 
 class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stringable
 {
@@ -62,6 +66,15 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
         return $this->entity->__toString();
     }
 
+    public function is(self|CreatorE|null $other): bool
+    {
+        if ($other instanceof self) {
+            $other = $other->entity;
+        }
+
+        return $other === $this->entity;
+    }
+
     /**
      * @param CreatorE[] $creators
      *
@@ -69,12 +82,7 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
      */
     public static function wrapAll(array $creators): array
     {
-        return arr_map($creators, static fn (CreatorE $creator) => self::wrap($creator));
-    }
-
-    public static function wrap(CreatorE $creator): self
-    {
-        return new self($creator);
+        return arr_map($creators, static fn (CreatorE $creator) => new self($creator));
     }
 
     public function set(Field $field, mixed $newValue): self
@@ -321,7 +329,7 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
 
     public function isHidden(): bool
     {
-        return '' !== $this->getInactiveReason();
+        return '' !== $this->getHiddenReason();
     }
 
     /**
@@ -628,17 +636,6 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     public function setLinklistUrl(string $url): self
     {
         return $this->setUrl(Field::URL_LINKLIST, $url);
-    }
-
-    #[Length(max: 1024)]
-    public function getFurryAminoUrl(): string
-    {
-        return $this->getUrl(Field::URL_FURRY_AMINO);
-    }
-
-    public function setFurryAminoUrl(string $url): self
-    {
-        return $this->setUrl(Field::URL_FURRY_AMINO, $url);
     }
 
     #[Length(max: 1024)]
@@ -1036,14 +1033,14 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     }
 
     #[Length(max: 1024)]
-    public function getProductionModelsComment(): string
+    public function getOffersComment(): string
     {
-        return $this->entity->getProductionModelsComment();
+        return $this->entity->getOffersComment();
     }
 
-    public function setProductionModelsComment(string $productionModelsComment): self
+    public function setOffersComment(string $offersComment): self
     {
-        $this->entity->setProductionModelsComment($productionModelsComment);
+        $this->entity->setOffersComment($offersComment);
 
         return $this;
     }
@@ -1051,17 +1048,17 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     /**
      * @return list<string>
      */
-    public function getProductionModels(): array
+    public function getOffers(): array
     {
-        return PartialCreatorValueListAccessor::get($this, Field::PRODUCTION_MODELS);
+        return PartialCreatorValueListAccessor::get($this, Field::OFFERS);
     }
 
     /**
-     * @param list<string> $productionModels
+     * @param list<string> $offers
      */
-    public function setProductionModels(array $productionModels): self
+    public function setOffers(array $offers): self
     {
-        PartialCreatorValueListAccessor::set($this, Field::PRODUCTION_MODELS, $productionModels);
+        PartialCreatorValueListAccessor::set($this, Field::OFFERS, $offers);
 
         return $this;
     }
@@ -1117,14 +1114,14 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     }
 
     #[Length(max: 1024)]
-    public function getOrderTypesComment(): string
+    public function getProductsComment(): string
     {
-        return $this->entity->getOrderTypesComment();
+        return $this->entity->getProductsComment();
     }
 
-    public function setOrderTypesComment(string $orderTypesComment): self
+    public function setProductsComment(string $productsComment): self
     {
-        $this->entity->setOrderTypesComment($orderTypesComment);
+        $this->entity->setProductsComment($productsComment);
 
         return $this;
     }
@@ -1132,17 +1129,17 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     /**
      * @return list<string>
      */
-    public function getOrderTypes(): array
+    public function getProducts(): array
     {
-        return PartialCreatorValueListAccessor::get($this, Field::ORDER_TYPES);
+        return PartialCreatorValueListAccessor::get($this, Field::PRODUCTS);
     }
 
     /**
-     * @param list<string> $orderTypes
+     * @param list<string> $products
      */
-    public function setOrderTypes(array $orderTypes): self
+    public function setProducts(array $products): self
     {
-        PartialCreatorValueListAccessor::set($this, Field::ORDER_TYPES, $orderTypes);
+        PartialCreatorValueListAccessor::set($this, Field::PRODUCTS, $products);
 
         return $this;
     }
@@ -1151,17 +1148,17 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
      * @return list<string>
      */
     #[StrListLength(max: 4096)]
-    public function getOtherOrderTypes(): array
+    public function getOtherProducts(): array
     {
-        return PartialCreatorValueListAccessor::get($this, Field::OTHER_ORDER_TYPES);
+        return PartialCreatorValueListAccessor::get($this, Field::OTHER_PRODUCTS);
     }
 
     /**
-     * @param list<string> $otherOrderTypes
+     * @param list<string> $otherProducts
      */
-    public function setOtherOrderTypes(array $otherOrderTypes): self
+    public function setOtherProducts(array $otherProducts): self
     {
-        PartialCreatorValueListAccessor::set($this, Field::OTHER_ORDER_TYPES, $otherOrderTypes);
+        PartialCreatorValueListAccessor::set($this, Field::OTHER_PRODUCTS, $otherProducts);
 
         return $this;
     }
@@ -1289,17 +1286,17 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
      * @return list<string>
      */
     #[StrListLength(max: 64)]
-    public function getCurrenciesAccepted(): array
+    public function getPricesIn(): array
     {
-        return PackedStringList::unpack($this->entity->getCurrenciesAccepted());
+        return PackedStringList::unpack($this->entity->getPricesIn());
     }
 
     /**
-     * @param list<string> $currenciesAccepted
+     * @param list<string> $pricesIn
      */
-    public function setCurrenciesAccepted(array $currenciesAccepted): self
+    public function setPricesIn(array $pricesIn): self
     {
-        $this->entity->setCurrenciesAccepted(PackedStringList::pack($currenciesAccepted));
+        $this->entity->setPricesIn(PackedStringList::pack($pricesIn));
 
         return $this;
     }
@@ -1388,14 +1385,14 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     }
 
     #[Length(max: 512)]
-    public function getInactiveReason(): string
+    public function getHiddenReason(): string
     {
-        return $this->entity->getInactiveReason();
+        return $this->entity->getHiddenReason();
     }
 
-    public function setInactiveReason(string $inactiveReason): self
+    public function setHiddenReason(string $hiddenReason): self
     {
-        $this->entity->setInactiveReason($inactiveReason);
+        $this->entity->setHiddenReason($hiddenReason);
 
         return $this;
     }
@@ -1514,5 +1511,93 @@ class SmartAccessDecorator implements FieldReadInterface, JsonSerializable, Stri
     public function getUser(): User
     {
         return $this->entity->getUser();
+    }
+
+    public function setLabel(LabelType $type, string $value): self
+    {
+        $label = $this->findLabel($type, $value) ?? new CreatorLabel($this->entity)->setType($type)->setValue($value);
+        $this->entity->addLabel($label);
+
+        return $this;
+    }
+
+    public function removeLabel(LabelType $type, string $value): self
+    {
+        $label = $this->findLabel($type, $value);
+        if (null !== $label) {
+            $this->entity->removeLabel($label);
+        }
+
+        return $this;
+    }
+
+    public function findLabel(LabelType $type, string $value): ?CreatorLabel
+    {
+        foreach ($this->entity->getLabels() as $label) {
+            if ($label->type === $type && $label->value === $value) {
+                return $label;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return Collection<int, CreatorLabel> */
+    public function getCreatorLabels(): Collection
+    {
+        return $this->entity->getLabels()->filter(static fn (CreatorLabel $label) => $label->type->isForCreator());
+    }
+
+    public function getVerifiedItems(LabelType $type): StringVec
+    {
+        return StringVec::mapFrom(
+            $this->entity->getLabels()->filter(static fn (CreatorLabel $label) => $label->type === $type),
+            static fn (CreatorLabel $label) => $label->value,
+        );
+    }
+
+    public function getVerifiedOffers(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::OFFER_VERIFIED);
+    }
+
+    public function getLegacyVerifiedOffers(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::OFFER_VERIFIED_BEFORE_2026);
+    }
+
+    public function getUnverifiedOffers(): StringVec
+    {
+        return new StringVec($this->getOffers())->minusAll($this->getVerifiedOffers())->minusAll($this->getLegacyVerifiedOffers());
+    }
+
+    public function getVerifiedProducts(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::PRODUCT_VERIFIED);
+    }
+
+    public function getLegacyVerifiedProducts(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::PRODUCT_VERIFIED_BEFORE_2026);
+    }
+
+    public function getUnverifiedProducts(): StringVec
+    {
+        return new StringVec($this->getProducts())->minusAll($this->getVerifiedProducts())->minusAll($this->getLegacyVerifiedProducts());
+    }
+
+    public function getVerifiedStyles(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::STYLE_VERIFIED);
+    }
+
+    public function getLegacyVerifiedStyles(): StringVec
+    {
+        return $this->getVerifiedItems(LabelType::STYLE_VERIFIED_BEFORE_2026);
+    }
+
+    public function getUnverifiedStyles(): StringVec
+    {
+        return new StringVec($this->getStyles())->minusAll($this->getVerifiedStyles())->minusAll($this->getLegacyVerifiedStyles());
     }
 }

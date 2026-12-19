@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Filtering\RequestsHandling;
 
 use App\Data\Definitions\Fields\Field;
+use App\Data\LabelType;
 use App\Entity\Creator;
+use App\Entity\CreatorLabel;
 use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
 use App\Filtering\Consts;
-use App\Utils\Pagination\Pagination;
 use App\Utils\StrUtils;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use InvalidArgumentException;
+use SortDirection;
 use Veelkoov\Debris\Sets\StringSet;
 
 class QueryChoicesAppender
@@ -29,7 +31,6 @@ class QueryChoicesAppender
     {
         $this->applyFilters($builder);
         $this->applyOrder($builder);
-        $this->applyPaging($builder);
     }
 
     private function applyFilters(QueryBuilder $builder): void
@@ -48,10 +49,10 @@ class QueryChoicesAppender
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
         $this->applyWorksWithMinors($builder);
-        $this->applyWantsInactive($builder);
-        $this->applyCreatorValuesCount($builder, $this->choices->productionModels, Field::PRODUCTION_MODELS);
+        $this->applyWantsHidden($builder);
+        $this->applyCreatorValuesCount($builder, $this->choices->offers, Field::OFFERS);
         $this->applyCreatorValuesCount($builder, $this->choices->styles, Field::STYLES, Field::OTHER_STYLES);
-        $this->applyCreatorValuesCount($builder, $this->choices->orderTypes, Field::ORDER_TYPES, Field::OTHER_ORDER_TYPES);
+        $this->applyCreatorValuesCount($builder, $this->choices->products, Field::PRODUCTS, Field::OTHER_PRODUCTS);
         $this->applyCreatorValuesCount($builder, $this->choices->features, Field::FEATURES, Field::OTHER_FEATURES, true);
         $this->applyCreatorValuesCount($builder, $this->choices->languages, Field::LANGUAGES);
     }
@@ -85,22 +86,15 @@ class QueryChoicesAppender
         ;
 
         if (!$this->choices->creatorMode) {
+            // Place unverified at the end
+            $clTableId = QueryBuilderUtils::getUniqueId();
+            $builder->addOrderBy('CASE WHEN EXISTS (SELECT 1 FROM '.CreatorLabel::class." $clTableId WHERE $clTableId.creator = d_c AND $clTableId.type = '".LabelType::CREATOR_PENDING_REVIEW->value."') THEN 1 ELSE 0 END");
+
             $builder->addOrderBy("CASE WHEN d_c.country = 'RU' THEN 1 ELSE 0 END"); // 2022-02-24 & 1939-09-17
-            $builder->addOrderBy('last_update_datetime', 'DESC'); // Put recently updated makers on top
+            $builder->addOrderBy('last_update_datetime', SortDirection::Descending); // Put recently updated makers on top
         }
 
-        $builder
-            ->addOrderBy('LOWER(d_c.name)') // Then sort by name as typical
-            ->addOrderBy('d_cu.id') // Keep miniatures in the same order on creator cards; grep-code-order-support-workaround
-        ;
-    }
-
-    private function applyPaging(QueryBuilder $builder): void
-    {
-        $builder
-            ->setFirstResult(Pagination::getFirstIdx($this->choices->pageSize, $this->choices->pageNumber))
-            ->setMaxResults($this->choices->pageSize)
-        ;
+        $builder->addOrderBy('LOWER(d_c.name)'); // Finally, sort by name
     }
 
     private function createSubqueryBuilder(QueryBuilder $builder, string $alias): QueryBuilder
@@ -256,10 +250,10 @@ class QueryChoicesAppender
         QueryBuilderUtils::andWhere($builder, $conditions);
     }
 
-    private function applyWantsInactive(QueryBuilder $builder): void
+    private function applyWantsHidden(QueryBuilder $builder): void
     {
-        if (!$this->choices->wantsInactive) {
-            new SingleColumnSingleValueFilter('d_c.inactiveReason', nullable: false)
+        if (!$this->choices->wantsHidden) {
+            new SingleColumnSingleValueFilter('d_c.hiddenReason', nullable: false)
                 ->applyChoicesTo(StringSet::of(''), $builder);
         }
     }

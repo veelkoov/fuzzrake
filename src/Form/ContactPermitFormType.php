@@ -38,7 +38,7 @@ final class ContactPermitFormType extends AbstractType
     #[Override]
     public function getBlockPrefix(): string
     {
-        return 'contact_form';
+        return 'contact_permit_form';
     }
 
     #[Override]

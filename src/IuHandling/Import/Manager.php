@@ -11,13 +11,13 @@ use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\StringBuffer;
 use App\Utils\StrUtils;
 use InvalidArgumentException;
+use UnexpectedValueException;
 
 class Manager
 {
     public const string CMD_ACCEPT = 'accept';
     public const string CMD_CLEAR = 'clear';
     public const string CMD_COMMENT = '//';
-    public const string CMD_MATCH_CREATOR_ID = 'match-maker-id';
     public const string CMD_SET = 'set';
 
     /**
@@ -25,7 +25,6 @@ class Manager
      */
     private array $corrections = [];
     private bool $isAccepted = false;
-    private ?string $matchedCreatorId = null;
 
     /**
      * @throws ManagerConfigError
@@ -43,11 +42,6 @@ class Manager
         }
     }
 
-    public function getMatchedCreatorId(): ?string
-    {
-        return $this->matchedCreatorId;
-    }
-
     public function isAccepted(): bool
     {
         return $this->isAccepted;
@@ -58,13 +52,17 @@ class Manager
      */
     private function readDirectives(string $directives): void
     {
-        $buffer = new StringBuffer($directives);
+        try {
+            $buffer = new StringBuffer($directives);
 
-        $buffer->skipWhitespace();
-
-        while (!$buffer->isEmpty()) {
-            $this->readCommand($buffer);
             $buffer->skipWhitespace();
+
+            while (!$buffer->isEmpty()) {
+                $this->readCommand($buffer);
+                $buffer->skipWhitespace();
+            }
+        } catch (UnexpectedValueException $exception) {
+            throw new ManagerConfigError("Incorrect directives: {$exception->getMessage()}", previous: $exception);
         }
     }
 
@@ -109,10 +107,6 @@ class Manager
 
             case self::CMD_COMMENT:
                 $buffer->readUntilEolOrEof();
-                break;
-
-            case self::CMD_MATCH_CREATOR_ID:
-                $this->matchedCreatorId = $buffer->readUntilWhitespaceOrEof();
                 break;
 
             case self::CMD_SET:

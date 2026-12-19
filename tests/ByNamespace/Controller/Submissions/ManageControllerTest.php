@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\ByNamespace\Controller\Submissions;
 
 use App\Data\Definitions\Features;
-use App\Data\Definitions\ProductionModels;
+use App\Data\Definitions\Offers;
 use App\Tests\TestUtils\Cases\FuzzrakeWebTestCase;
 use App\Tests\TestUtils\Cases\Traits\MocksTrait;
 use App\Tests\TestUtils\UserCreator;
@@ -86,9 +86,9 @@ class ManageControllerTest extends FuzzrakeWebTestCase
             ->setCountry('FI')
             ->setFeatures([Features::FOLLOW_ME_EYES, Features::MOVABLE_JAW])
             ->setOtherFeatures(['Hidden pocket', 'Squeaker in nose'])
-            ->setProductionModels([ProductionModels::STANDARD_COMMISSIONS])
-            ->setOtherOrderTypes(['Arm sleeves'])
-            ->setCurrenciesAccepted(['Euro'])
+            ->setOffers([Offers::STANDARD_COMMISSIONS])
+            ->setOtherProducts(['Arm sleeves'])
+            ->setPricesIn(['Euro'])
         ;
 
         self::persistAndFlush($creator);
@@ -116,13 +116,13 @@ class ManageControllerTest extends FuzzrakeWebTestCase
             ->setOtherFeatures(['Hidden pockets'])
 
             // Submitted the same, NOT fixed, NOT changed
-            ->setProductionModels([ProductionModels::STANDARD_COMMISSIONS])
+            ->setOffers([Offers::STANDARD_COMMISSIONS])
 
             // Submitted different, fixed, NOT changed
-            ->setOtherOrderTypes(['Armsleeves'])
+            ->setOtherProducts(['Armsleeves'])
 
             // Submitted the same, fixed, changed
-            ->setCurrenciesAccepted(['Euro'])
+            ->setPricesIn(['Euro'])
         ;
 
         $submission = $this->getEntityForSubmission(self::getCreatorUser(), $submissionData, true);
@@ -161,62 +161,20 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorTextSame('tr.OTHER_FEATURES.after td+td+td', '⇒ Hidden pocket');
         self::assertSelectorExists('tr.OTHER_FEATURES.submitted-different.fixes-applied.changing');
 
-        self::assertSelectorTextSame('tr.PRODUCTION_MODELS.before td+td+td', '⇒ Standard commissions');
-        self::assertSelectorTextSame('tr.PRODUCTION_MODELS.submitted td+td+td', '⇒ Standard commissions');
-        self::assertSelectorTextSame('tr.PRODUCTION_MODELS.after td+td+td', '⇒ Standard commissions');
-        self::assertSelectorExists('tr.PRODUCTION_MODELS.submitted-same.not-fixed.not-changing');
+        self::assertSelectorTextSame('tr.OFFERS.before td+td+td', '⇒ Standard commissions');
+        self::assertSelectorTextSame('tr.OFFERS.submitted td+td+td', '⇒ Standard commissions');
+        self::assertSelectorTextSame('tr.OFFERS.after td+td+td', '⇒ Standard commissions');
+        self::assertSelectorExists('tr.OFFERS.submitted-same.not-fixed.not-changing');
 
-        self::assertSelectorTextSame('tr.OTHER_ORDER_TYPES.before td+td+td', '⇒ Arm sleeves');
-        self::assertSelectorTextSame('tr.OTHER_ORDER_TYPES.submitted td+td+td', '⇒ Armsleeves');
-        self::assertSelectorTextSame('tr.OTHER_ORDER_TYPES.after td+td+td', '⇒ Arm sleeves');
-        self::assertSelectorExists('tr.OTHER_ORDER_TYPES.submitted-different.fixes-applied.not-changing');
+        self::assertSelectorTextSame('tr.OTHER_PRODUCTS.before td+td+td', '⇒ Arm sleeves');
+        self::assertSelectorTextSame('tr.OTHER_PRODUCTS.submitted td+td+td', '⇒ Armsleeves');
+        self::assertSelectorTextSame('tr.OTHER_PRODUCTS.after td+td+td', '⇒ Arm sleeves');
+        self::assertSelectorExists('tr.OTHER_PRODUCTS.submitted-different.fixes-applied.not-changing');
 
-        self::assertSelectorTextSame('tr.CURRENCIES_ACCEPTED.before td+td+td', '⇒ Euro');
-        self::assertSelectorTextSame('tr.CURRENCIES_ACCEPTED.submitted td+td+td', '⇒ Euro');
-        self::assertSelectorTextSame('tr.CURRENCIES_ACCEPTED.after td+td+td', '⇒ EUR');
-        self::assertSelectorExists('tr.CURRENCIES_ACCEPTED.submitted-same.fixes-applied.changing');
-    }
-
-    public function testSubmissionMatchingMultipleCreators(): void
-    {
-        // grep-code-legacy-submissions-with-no-creator-reference
-
-        $creator1 = new Creator(user: self::getCreatorUser())->setCreatorId('TEST001')->setName('Some testing creator')->setCity('Kuopio');
-        $creator2 = new Creator()->setCreatorId('TEST002')->setName('Testing creator');
-
-        self::persistAndFlush($creator1, $creator2);
-
-        $submissionData = new Creator()->setCreatorId('TEST001')->setFormerCreatorIds(['TEST002'])
-            ->setName('Testing creator')->setCity('Oulu');
-        $submission = $this->getEntityForSubmission(self::getCreatorUser(), $submissionData, true);
-        $submission->setCreator(null); // Simulate legacy submission
-        $submission->setOwner(null); // Simulate legacy submission
-        self::persistAndFlush($submission);
-
-        self::$client->request('GET', "/submission/{$submission->getId()}/manage");
-        self::assertResponseStatusCodeIs(200);
-
-        // grep-code-matched-multiple-creators
-        self::assertSelectorTextSame('p', 'Matched multiple creators: Some testing creator (TEST001), Testing creator (TEST002). Unable to continue.');
-        self::assertSelectorTextSame('.invalid-feedback', 'Single creator must get selected.');
-
-        $cityValueBeforeSelector = 'tr.CITY.before span';
-
-        // With multiple creators matched, will be displayed as a new creator
-        self::assertSelectorTextSame('tr.CITY.submitted span', 'Oulu');
-        self::assertSelectorNotExists($cityValueBeforeSelector);
-
-        self::$client->submitForm('Update', [
-            'manage[directives]' => 'match-maker-id TEST001',
-        ]);
-
-        self::assertResponseStatusCodeIs(200);
-        self::assertSelectorNotExists('.invalid-feedback');
-
-        // With a single creator selected, display actual difference
-        self::assertSelectorTextSame($cityValueBeforeSelector, 'Kuopio');
-        self::assertSelectorTextSame('tr.CITY.submitted span', 'Oulu');
-        self::assertSelectorTextSame('tr.CITY.after span', 'Oulu');
+        self::assertSelectorTextSame('tr.PRICES_IN.before td+td+td', '⇒ Euro');
+        self::assertSelectorTextSame('tr.PRICES_IN.submitted td+td+td', '⇒ Euro');
+        self::assertSelectorTextSame('tr.PRICES_IN.after td+td+td', '⇒ EUR');
+        self::assertSelectorExists('tr.PRICES_IN.submitted-same.fixes-applied.changing');
     }
 
     public function testShowingSimilarlyNamedCreators(): void
@@ -239,8 +197,8 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertResponseStatusCodeIs(200);
 
         self::assertAnySelectorTextContains('p', 'Creators named similarly:');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST001"]', 'Catbert');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST002"]', 'Why / Dogbert & Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST001"]', 'Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST002"]', 'Why / Dogbert & Catbert');
     }
 
     public function testUpdatingExistingSubmissionWithoutImport(): void
@@ -278,7 +236,7 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorTextSame('#manage_directives', 'New directives');
         self::assertSelectorTextSame('#manage_status option[selected]', 'Other');
 
-        self::assertEmpty(self::getCreatorRepository()->findAll(), 'A creator should not have been persisted.');
+        self::assertCount(0, self::getCreatorRepository()->findAll(), 'A creator should not have been persisted.');
     }
 
     public function testImportDoesntWorkWithoutAccepting(): void
@@ -296,7 +254,7 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::$client->submitForm('Import', []);
         self::assertResponseStatusCodeIs(200);
 
-        self::assertEmpty(self::getCreatorRepository()->findAll(), 'A creator should not have been persisted.');
+        self::assertCount(0, self::getCreatorRepository()->findAll(), 'A creator should not have been persisted.');
     }
 
     public function testDirectivesWork(): void
@@ -358,6 +316,13 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::$client->request('GET', "/submission/{$submission->getId()}/manage");
         self::assertResponseStatusCodeIs(200);
         self::assertSelectorTextContains('.invalid-feedback', 'The directives have been ignored completely due to an error.');
+
+        $submission->setDirectives("set SPECIES_COMMENT 'A comment");
+        self::flush();
+
+        self::$client->request('GET', "/submission/{$submission->getId()}/manage");
+        self::assertResponseStatusCodeIs(200);
+        self::assertSelectorTextContains('.invalid-feedback', 'The directives have been ignored completely due to an error.');
     }
 
     public function testMissingSubmissionReturns404(): void
@@ -371,7 +336,7 @@ class ManageControllerTest extends FuzzrakeWebTestCase
     {
         $existingCreator = new Creator(user: self::getCreatorUser())
             ->setCreatorId('TEST001')
-            ->setInactiveReason('Dunno')
+            ->setHiddenReason('Dunno')
         ;
         self::persistAndFlush($existingCreator);
 
@@ -388,12 +353,18 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorExists('#creator-hidden-warning');
         self::assertSelectorTextSame('#creator-hidden-warning', 'Hidden');
 
-        $existingCreator->setInactiveReason('');
+        $existingCreator->setHiddenReason('');
         self::flush();
 
         self::$client->request('GET', "/submission/{$submission->getId()}/manage");
         self::assertResponseStatusCodeIs(200);
 
         self::assertSelectorNotExists('#creator-hidden-warning');
+    }
+
+    public function testSocialLoads(): void
+    {
+        self::$client->request('GET', '/submissions/social');
+        self::assertResponseStatusCodeIs(200);
     }
 }

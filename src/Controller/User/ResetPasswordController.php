@@ -8,6 +8,7 @@ use App\Captcha\CaptchaService;
 use App\Entity\User;
 use App\Form\ResetPasswordFormType;
 use App\Form\ResetPasswordRequestFormType;
+use App\Repository\UserRepository;
 use App\Security\Email;
 use App\Security\SecurityMailer;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,6 +37,7 @@ class ResetPasswordController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly ResetPasswordHelperInterface $resetPasswordHelper,
         private readonly EntityManagerInterface $entityManager,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
@@ -58,7 +60,7 @@ class ResetPasswordController extends AbstractController
             return $this->processSendingPasswordResetEmail($email, $mailer);
         }
 
-        return $this->render('user/password_reset_request.html.twig', [
+        return $this->render('user/password_reset/request_form.html.twig', [
             'request_form' => $form,
         ]);
     }
@@ -76,7 +78,7 @@ class ResetPasswordController extends AbstractController
             $resetToken = $this->resetPasswordHelper->generateFakeResetToken();
         }
 
-        return $this->render('user/password_reset_email_sent.html.twig', [
+        return $this->render('user/password_reset/email_sent.html.twig', [
             'reset_token' => $resetToken,
         ]);
     }
@@ -140,7 +142,7 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('rt_user_login');
         }
 
-        return $this->render('user/password_reset_form.html.twig', [
+        return $this->render('user/password_reset/new_password_form.html.twig', [
             'reset_form' => $form,
         ]);
     }
@@ -151,12 +153,11 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('rt_user_main');
         }
 
-        $user = $this->entityManager->getRepository(User::class)->findOneBy([
-            'email' => $typedEmail,
-        ]);
+        $user = $this->userRepository->loadUserByIdentifier($typedEmail);
 
         // Do not reveal whether a user account was found or not.
         if (null === $user) {
+            $mailer->sendPasswordResetEmailNotRegisteredMessage($typedEmail);
             $this->logger->info('Password reset requested for non-registered email.', ['email' => Email::obfuscate($typedEmail)]);
 
             return $this->redirectToRoute('rt_user_password_reset_email_sent');
@@ -181,7 +182,7 @@ class ResetPasswordController extends AbstractController
 
         $mailer->sendPasswordResetLink($user, $resetToken);
         $this->setTokenObjectInSession($resetToken);
-        $this->logger->info('Password reset email sent.', ['user ID' => $user->getId(), 'email' => $user->getEmail()]);
+        $this->logger->info('Password reset email sent.', ['user ID' => $user->getId(), 'email' => Email::obfuscate($user->getEmail())]);
 
         return $this->redirectToRoute('rt_user_password_reset_email_sent');
     }

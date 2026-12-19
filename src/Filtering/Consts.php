@@ -15,7 +15,7 @@ final class Consts
     public const string FILTER_VALUE_OTHER = '*';
     public const string FILTER_VALUE_TRACKING_ISSUES = '!';
     public const string FILTER_VALUE_NOT_TRACKED = '-';
-    public const string FILTER_VALUE_INCLUDE_INACTIVE = '.';
+    public const string FILTER_VALUE_INCLUDE_HIDDEN = '.';
 
     public const string FILTER_LABEL_PAYPLANS_NONE = 'Not available';
     public const string FILTER_LABEL_PAYPLANS_SUPPORTED = 'Available';

@@ -6,11 +6,11 @@ namespace App\Filtering\RequestsHandling;
 
 use App\Filtering\Consts;
 use Symfony\Component\HttpFoundation\Request;
-use Veelkoov\Debris\Lists\StringList;
 use Veelkoov\Debris\Maps\StringToBool;
 use Veelkoov\Debris\Maps\StringToString;
-use Veelkoov\Debris\Maps\StringToStringList;
+use Veelkoov\Debris\Maps\StringToStringVec;
 use Veelkoov\Debris\Sets\StringSet;
+use Veelkoov\Debris\Vecs\StringVec;
 
 class RequestParser
 {
@@ -20,12 +20,12 @@ class RequestParser
         'languages',
         'styles',
         'features',
-        'orderTypes',
-        'productionModels',
+        'products',
+        'offers',
         'openFor',
         'species',
         'paymentPlans',
-        'inactive',
+        'hidden',
     ];
 
     private const array BOOLEANS = [
@@ -60,24 +60,24 @@ class RequestParser
             new StringSet($strArrays->get('languages')),
             new StringSet($strArrays->get('styles')),
             new StringSet($strArrays->get('features')),
-            new StringSet($strArrays->get('orderTypes')),
-            new StringSet($strArrays->get('productionModels')),
+            new StringSet($strArrays->get('products')),
+            new StringSet($strArrays->get('offers')),
             new StringSet($strArrays->get('openFor')),
             new StringSet($strArrays->get('species')),
             new StringSet($strArrays->get('paymentPlans')),
             $booleans->get('isAdult'),
             $booleans->get('wantsSfw'),
-            $strArrays->get('inactive')->contains(Consts::FILTER_VALUE_INCLUDE_INACTIVE),
+            $strArrays->get('hidden')->contains(Consts::FILTER_VALUE_INCLUDE_HIDDEN),
             $booleans->get('creatorMode'),
             $pageNumber,
         ));
     }
 
-    private static function getStrArraysFromRequest(Request $request): StringToStringList
+    private static function getStrArraysFromRequest(Request $request): StringToStringVec
     {
-        return StringToStringList::fromKeys(
+        return StringToStringVec::fromKeys(
             self::ARRAYS,
-            static fn (string $paramName) => StringList::fromUnsafe($request->query->all($paramName)),
+            static fn (string $paramName) => StringVec::fromUnsafe($request->query->all($paramName)),
         );
     }
 
