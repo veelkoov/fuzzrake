@@ -27,7 +27,7 @@ class CreatorSpecieRepository extends ServiceEntityRepository
                 FROM App\Entity\CreatorSpecie AS d_cs
                 JOIN d_cs.creator AS d_c
                 JOIN d_cs.specie AS d_s
-                WHERE d_c.inactiveReason = :empty
+                WHERE d_c.hiddenReason = :empty
                 GROUP BY name
             ')
             ->setParameter('empty', '')
@@ -42,7 +42,7 @@ class CreatorSpecieRepository extends ServiceEntityRepository
                 SELECT COUNT (DISTINCT d_c)
                 FROM App\Entity\CreatorSpecie d_cs
                 JOIN d_cs.creator AS d_c
-                WHERE d_c.inactiveReason = :empty
+                WHERE d_c.hiddenReason = :empty
             ')
             ->setParameter('empty', '')
             ->getSingleScalarResult();

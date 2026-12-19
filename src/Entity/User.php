@@ -15,7 +15,6 @@ use Doctrine\ORM\Mapping as ORM;
 use LogicException;
 use Override;
 use Stringable;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -23,7 +22,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'users')]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email. Forgotten password? You can find the reset option on the login form.')] // grep-code-email-already-registered
 class User implements UserInterface, PasswordAuthenticatedUserInterface, HasEmailGetter, Stringable
 {
     #[ORM\Id]
@@ -118,6 +116,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, HasEmai
             ->toArray();
 
         if (!arr_contains($roles, 'ROLE_VERIFIED') || arr_contains($roles, 'ROLE_LOCKED')) {
+            // TODO: Consider using the Symfony 8.2+ UserCheckerInterface / user_checker_on_refresh
             $roles = []; // If we are not verified, or locked, you can't do anything
         }
 

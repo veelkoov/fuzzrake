@@ -33,7 +33,7 @@ class UserControllersTest extends FuzzrakePantherTestCase
         self::$client->waitForInvisibility($feedbackOnly, 5);
 
         $form->setValues([
-            'contact_form[contactPermit]' => 'NO',
+            'contact_permit_form[contactPermit]' => 'NO',
         ]);
 
         self::$client->waitForInvisibility($noSelectionYet, 5);
@@ -42,7 +42,7 @@ class UserControllersTest extends FuzzrakePantherTestCase
         self::assertSelectorIsNotVisible($feedbackOnly);
 
         $form->setValues([
-            'contact_form[contactPermit]' => 'FEEDBACK',
+            'contact_permit_form[contactPermit]' => 'FEEDBACK',
         ]);
 
         self::assertSelectorIsNotVisible($noSelectionYet);

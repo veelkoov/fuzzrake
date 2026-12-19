@@ -197,8 +197,8 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertResponseStatusCodeIs(200);
 
         self::assertAnySelectorTextContains('p', 'Creators named similarly:');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST001"]', 'Catbert');
-        self::assertAnySelectorTextContains('p > a[href="/#TEST002"]', 'Why / Dogbert & Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST001"]', 'Catbert');
+        self::assertAnySelectorTextContains('p > a[href="/c/TEST002"]', 'Why / Dogbert & Catbert');
     }
 
     public function testUpdatingExistingSubmissionWithoutImport(): void
@@ -316,6 +316,13 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::$client->request('GET', "/submission/{$submission->getId()}/manage");
         self::assertResponseStatusCodeIs(200);
         self::assertSelectorTextContains('.invalid-feedback', 'The directives have been ignored completely due to an error.');
+
+        $submission->setDirectives("set SPECIES_COMMENT 'A comment");
+        self::flush();
+
+        self::$client->request('GET', "/submission/{$submission->getId()}/manage");
+        self::assertResponseStatusCodeIs(200);
+        self::assertSelectorTextContains('.invalid-feedback', 'The directives have been ignored completely due to an error.');
     }
 
     public function testMissingSubmissionReturns404(): void
@@ -329,7 +336,7 @@ class ManageControllerTest extends FuzzrakeWebTestCase
     {
         $existingCreator = new Creator(user: self::getCreatorUser())
             ->setCreatorId('TEST001')
-            ->setInactiveReason('Dunno')
+            ->setHiddenReason('Dunno')
         ;
         self::persistAndFlush($existingCreator);
 
@@ -346,7 +353,7 @@ class ManageControllerTest extends FuzzrakeWebTestCase
         self::assertSelectorExists('#creator-hidden-warning');
         self::assertSelectorTextSame('#creator-hidden-warning', 'Hidden');
 
-        $existingCreator->setInactiveReason('');
+        $existingCreator->setHiddenReason('');
         self::flush();
 
         self::$client->request('GET', "/submission/{$submission->getId()}/manage");

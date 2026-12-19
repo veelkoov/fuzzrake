@@ -24,6 +24,7 @@ use Psr\Log\LoggerInterface;
 use Veelkoov\Debris\Maps\Pair;
 use Veelkoov\Debris\Maps\StringToInt;
 use Veelkoov\Debris\Sets\StringSet;
+use Veelkoov\Debris\Vecs\IntVec;
 
 class DataService
 {
@@ -179,13 +180,13 @@ class DataService
         }, CacheTags::TRACKING, __METHOD__);
     }
 
-    public function getCreatorsPublicDataJsonString(bool $includeInactive): string
+    public function getCreatorsPublicDataJsonString(bool $includeHidden): string
     {
-        return $this->cache->get(function () use ($includeInactive): string {
+        return $this->cache->get(function () use ($includeHidden): string {
             $result = '[';
             $empty = true;
 
-            foreach ($this->getCreatorsData($includeInactive) as $creator) {
+            foreach ($this->getCreatorsData($includeHidden) as $creator) {
                 if ($empty) {
                     $empty = false;
                 } else {
@@ -198,7 +199,7 @@ class DataService
             $result .= ']';
 
             return $result;
-        }, CacheTags::CREATORS, [__METHOD__, $includeInactive]);
+        }, CacheTags::CREATORS, [__METHOD__, $includeHidden]);
     }
 
     public function getLatestEventTimestamp(): ?DateTimeImmutable
@@ -221,10 +222,18 @@ class DataService
     /**
      * @return Generator<Creator>
      */
-    public function getCreatorsData(bool $includeInactive): Generator
+    public function getCreatorsDataByIds(IntVec $ids): Generator
     {
-        foreach ($this->creatorRepository->getIds($includeInactive) as $id) {
+        foreach ($ids as $id) {
             yield $this->getCreatorDataById($id);
         }
+    }
+
+    /**
+     * @return Generator<Creator>
+     */
+    public function getCreatorsData(bool $includeHidden): Generator
+    {
+        return $this->getCreatorsDataByIds($this->creatorRepository->getIds($includeHidden));
     }
 }

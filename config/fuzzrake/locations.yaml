@@ -29,6 +29,7 @@ parameters:
       "^kyrgyzstan$": "KG"
       "^latvia$": "LV"
       "^lithuania$": "LT"
+      "^Luxembourg$": "LU"
       "^mexico$": "MX"
       "^(the )?netherlands$": "NL"
       "^new zealand$": "NZ"
@@ -45,6 +46,7 @@ parameters:
       "^ukraine$": "UA"
       "^united states( of america)?$": "US"
       '^(u\\.?s\\.?( of america)?|usa)$': "US"
+      "^Venezuela$": "VE"
       "^south africa$": "ZA"
 
   state_fixes:
@@ -130,6 +132,7 @@ parameters:
       MX: Mexico
       PE: Peru
       US: United States
+      VE: Venezuela
     Europe:
       AT: Austria
       BE: Belgium
@@ -149,6 +152,7 @@ parameters:
       IE: Ireland
       IT: Italy
       LT: Lithuania
+      LU: Luxembourg
       LV: Latvia
       NL: Netherlands
       "NO": Norway

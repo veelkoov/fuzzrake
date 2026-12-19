@@ -77,6 +77,7 @@ abstract class FuzzrakeWebTestCase extends WebTestCase
         }
 
         self::assertLessThan(500, self::$client->getResponse()->getStatusCode(), 'Server returned 5XX');
+        self::assertLessThan(400, self::$client->getResponse()->getStatusCode(), 'Server returned 4XX');
 
         $fields = [];
         foreach ($crawler->filter('.is-invalid') as $field) {
@@ -115,5 +116,10 @@ abstract class FuzzrakeWebTestCase extends WebTestCase
     {
         self::getEM()->getRepository(Submission::class)->find($submissionId)?->setStatus($status);
         self::flush();
+    }
+
+    protected function assertFlashShown(string $type, string $message): void
+    {
+        self::assertSelectorTextSame("div.alert-$type", $message);
     }
 }

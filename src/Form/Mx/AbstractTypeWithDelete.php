@@ -35,6 +35,7 @@ abstract class AbstractTypeWithDelete extends AbstractType
                     'class'   => 'btn btn-danger',
                     'onclick' => 'return confirm("Delete?");',
                 ],
+                'validation_groups' => false,
             ]);
         }
     }

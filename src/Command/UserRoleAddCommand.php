@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
 #[AsCommand('app:user:role:add')]
-class UserRoleAddCommand extends UserCommand
+class UserRoleAddCommand extends UserCommand // TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-console-sub-commands
 {
     public function __invoke(#[Argument] string $email, #[Argument] Role $role): int
     {

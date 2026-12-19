@@ -32,11 +32,11 @@ class DataServiceTest extends FuzzrakeKernelTestCase
         self::assertSame(1, $result->countryCount);
     }
 
-    public function testInactiveCreatorsDontCountTowardsTotalActive(): void
+    public function testHiddenCreatorsDontCountTowardsTotalActive(): void
     {
-        $a1 = UserCreator::get()->setInactiveReason(''); // Active should be counted
-        $a2 = UserCreator::get()->setInactiveReason(''); // Active should be counted
-        $a3 = UserCreator::get()->setInactiveReason('This is a hidden creator'); // Hidden should not be counted
+        $a1 = UserCreator::get()->setHiddenReason(''); // Active should be counted
+        $a2 = UserCreator::get()->setHiddenReason(''); // Active should be counted
+        $a3 = UserCreator::get()->setHiddenReason('This is a hidden creator'); // Hidden should not be counted
 
         self::persistAndFlush($a1, $a2, $a3);
 
@@ -48,8 +48,8 @@ class DataServiceTest extends FuzzrakeKernelTestCase
 
     public function testGetCreatorsPublicDataJsonString(): void
     {
-        $creator1 = UserCreator::get()->setName('Active')->setInactiveReason('');
-        $creator2 = UserCreator::get()->setName('Hidden')->setInactiveReason('This is a hidden creator');
+        $creator1 = UserCreator::get()->setName('Active')->setHiddenReason('');
+        $creator2 = UserCreator::get()->setName('Hidden')->setHiddenReason('This is a hidden creator');
         self::persistAndFlush($creator1, $creator2);
 
         $subject = $this->getDataService();

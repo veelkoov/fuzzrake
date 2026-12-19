@@ -232,7 +232,7 @@
 </div>
 
 <div class="body">
-    {% if creator.inactiveReason %}
+    {% if creator.isHidden %}
         <div class="row gx-0 show-expanded">
             <div class="col col-auto">
                 <p class="m-2 fs-3"><i class="fa-solid fa-eye-slash"></i></p>
@@ -240,7 +240,7 @@
             <div class="col">
                 <p class="m-2">
                     <strong>This maker has been hidden for the following reason:</strong><br>
-                    {{ creator.inactiveReason }}
+                    {{ creator.hiddenReason }}
                 </p>
             </div>
         </div>

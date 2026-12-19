@@ -72,7 +72,7 @@ class CreatorUrlsController extends FuzzrakeAbstractController
         if ($form->handleRequest($request)->isSubmitted() && $form->isValid()) {
             $service->handleRemoval($creator, $data);
 
-            return $this->redirectToRoute('rt_main', ['_fragment' => $creatorId]);
+            return $this->redirectToRoute('rt_creator', ['creatorId' => $creator->getLastCreatorId()]);
         }
 
         return $this->render('mx/creator_urls_removal.html.twig', [

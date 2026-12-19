@@ -12,6 +12,7 @@ use App\Form\Submission\ManageType;
 use App\IuHandling\Import\ImportData;
 use App\IuHandling\Import\ImportService;
 use App\Repository\CreatorRepository;
+use App\Service\DataService;
 use App\Utils\Creator\CreatorList;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\DateTime\DateTimeException;
@@ -37,6 +38,7 @@ class ManageController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly ImportService $importService,
         private readonly CreatorRepository $creatorRepository,
+        private readonly DataService $dataService,
     ) {
     }
 
@@ -46,11 +48,11 @@ class ManageController extends AbstractController
     #[Route(path: '/submissions/social', name: 'rt_submissions_social')]
     public function social(Request $request): Response
     {
-        $hours = $request->query->getInt('hours', 4);
-        $fourHoursAgo = UtcClock::at("-$hours hours")->getTimestamp();
+        $minutes = $request->query->getInt('minutes', 4 * 60);
+        $cutoffTimestamp = UtcClock::at("-$minutes minutes")->getTimestamp();
 
-        $creators = array_filter(Creator::wrapAll($this->creatorRepository->getNewWithLimit()),
-            static fn (Creator $creator) => ($creator->getDateAdded()?->getTimestamp() ?? 0) > $fourHoursAgo);
+        $creators = array_filter([...$this->dataService->getCreatorsDataByIds($this->creatorRepository->getNewIds())],
+            static fn (Creator $creator) => ($creator->getDateAdded()?->getTimestamp() ?? 0) > $cutoffTimestamp);
 
         return $this->render('submissions/social.html.twig', [
             'creators' => $creators,

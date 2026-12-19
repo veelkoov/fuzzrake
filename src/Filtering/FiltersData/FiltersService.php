@@ -49,7 +49,7 @@ class FiltersService
             $this->getCountriesFilterData(),
             $this->getStatesFilterData(),
             $this->speciesFilterService->getFilterData(),
-            $this->getInactiveFilterData(),
+            $this->getHiddenFilterData(),
         ), CacheTags::CREATORS, __METHOD__);
     }
 
@@ -138,11 +138,11 @@ class FiltersService
     /**
      * @throws UnexpectedResultException
      */
-    private function getInactiveFilterData(): FilterData
+    private function getHiddenFilterData(): FilterData
     {
-        $inactiveCount = $this->dataService->countAllCreators() - $this->dataService->countActiveCreators();
+        $hiddenCount = $this->dataService->countAllCreators() - $this->dataService->countActiveCreators();
 
-        return FilterData::from(new MutableFilterData(SpecialItems::newInactive($inactiveCount)), $this->dataService->countAllCreators());
+        return FilterData::from(new MutableFilterData(SpecialItems::newHidden($hiddenCount)), $this->dataService->countAllCreators());
     }
 
     public function getValuesFilterData(Field $primaryField, ?Field $otherField = null): FilterData

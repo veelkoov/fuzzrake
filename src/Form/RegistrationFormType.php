@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Captcha\Form\CaptchaType;
-use App\Entity\User;
+use App\Form\DTO\User;
 use App\Security\Password;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -20,8 +20,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class RegistrationFormType extends AbstractType
 {
-    public const string FLD_NEW_PASSWORD = 'newPassword';
-
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -29,7 +27,7 @@ final class RegistrationFormType extends AbstractType
             ->add('email', EmailType::class, [
                 'empty_data' => '',
             ])
-            ->add(self::FLD_NEW_PASSWORD, RepeatedType::class, [
+            ->add('newPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'options' => [
                     'attr' => [
@@ -44,7 +42,6 @@ final class RegistrationFormType extends AbstractType
                     'label' => 'Repeat password',
                 ],
                 'invalid_message' => 'The password fields must match.',
-                'mapped' => false,
             ])
             ->add('captcha', CaptchaType::class)
         ;

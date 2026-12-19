@@ -1,0 +1,16 @@
+{% extends '_base.html.twig' %}
+
+{% block title %}password reset - check email{% endblock %}
+
+{% block body %}
+    <h1 class="my-4">Password reset - check email</h1>
+
+    <p>
+        Please follow the instructions in the email, which has just been sent to you.
+    </p>
+    <p>
+        If you don't receive an email please check your SPAM folder,
+        or wait 5 minutes {# grep-code-throttle-password-reset #} and
+        <a href="{{ path('rt_user_password_reset_request') }}">try again</a>.
+    </p>
+{% endblock %}

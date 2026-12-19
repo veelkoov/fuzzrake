@@ -13,7 +13,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand('app:user:create')]
-class UserCreateCommand
+class UserCreateCommand // TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-console-sub-commands
 {
     public function __construct(
         private readonly UsersService $usersService,

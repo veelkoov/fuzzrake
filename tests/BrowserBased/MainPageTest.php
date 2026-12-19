@@ -121,7 +121,7 @@ class MainPageTest extends FuzzrakePantherTestCase
         self::persistAndFlush(UserCreator::get(true)
             ->setName('Opening standalone card')
             ->setCreatorId('TEST001')
-            ->setInactiveReason('Testing')); // Must show up even if deactivated
+            ->setHiddenReason('Testing')); // Must show up even if hidden
         $this->clearCache();
 
         self::$client->request('GET', $path);

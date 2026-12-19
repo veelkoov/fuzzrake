@@ -10,7 +10,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand('app:user:show')]
-class UserShowCommand extends UserCommand
+class UserShowCommand extends UserCommand // TODO: QoL https://symfony.com/blog/new-in-symfony-8-2-console-sub-commands
 {
     public function __invoke(OutputInterface $output, #[Argument] string $email): int
     {

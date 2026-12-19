@@ -20,7 +20,7 @@ class SpeciesServiceTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->subject = (new SpeciesService([
+        $this->subject = new SpeciesService([
             'valid_choices' => [
                 'Most species' => [
                     'Mammals' => [
@@ -45,7 +45,7 @@ class SpeciesServiceTest extends TestCase
             'regex_prefix' => '',
             'regex_suffix' => '',
             'leave_unchanged' => [],
-        ]))->species;
+        ])->species;
     }
 
     public function testTreeRootsAreAsExpected(): void

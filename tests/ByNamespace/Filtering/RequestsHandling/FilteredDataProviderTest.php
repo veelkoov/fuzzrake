@@ -43,10 +43,10 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: true, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
     }
 
@@ -64,10 +64,10 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001', self::creatorsListToCreatorIdList($result));
 
-        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: false, wantsInactive: false, pageNumber: 1));
+        $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001, M000002, M000003, M000004, M000005, M000006, M000007', self::creatorsListToCreatorIdList($result));
     }
 
@@ -109,7 +109,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
 
-        $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsInactive: true, pageNumber: $pageRequested);
+        $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: true, pageNumber: $pageRequested);
 
         $result = $subject->getCreatorsPage($input);
 
@@ -134,10 +134,10 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
         return implode(', ', arr_sortl($creatorIds));
     }
 
-    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsInactive, int $pageNumber): Choices
+    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsHidden, int $pageNumber): Choices
     {
         $none = new StringSet()->freeze();
 
-        return new Choices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $isAdult, $wantsSfw, $wantsInactive, creatorMode: false, pageNumber: $pageNumber);
+        return new Choices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $isAdult, $wantsSfw, $wantsHidden, creatorMode: false, pageNumber: $pageNumber);
     }
 }

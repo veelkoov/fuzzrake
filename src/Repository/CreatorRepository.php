@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Data\Definitions\Fields\Field;
 use App\Data\Definitions\NewCreator;
 use App\Entity\Creator;
+use App\Entity\User;
 use App\Utils\Creator\CreatorId;
 use App\Utils\Creator\CreatorList;
 use App\Utils\Creator\SmartAccessDecorator as CreatorSAD;
@@ -56,23 +57,6 @@ class CreatorRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Creator[]
-     */
-    public function getNewWithLimit(): array
-    {
-        return $this->getCreatorsQueryBuilder()
-            ->where('d_cv.fieldName = :fieldName')
-            ->andWhere('d_cv.value > :fieldValue')
-            ->setParameter('fieldName', Field::DATE_ADDED->value)
-            ->setParameter('fieldValue', NewCreator::getCutoffDateStr())
-            ->orderBy('d_cv.value', SortDirection::Descending)
-            // TODO: No pagination. https://github.com/veelkoov/fuzzrake/issues/248
-            ->setMaxResults(100)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * @return Generator<Creator>
      */
     public function getAllPaged(): Generator
@@ -98,7 +82,7 @@ class CreatorRepository extends ServiceEntityRepository
     public function getCompleteById(int $id): Creator
     {
         try {
-            // @phpstan-ignore return.type (I don't know how to fix that)
+            // @phpstan-ignore return.type (Lack of skill to fix this)
             return $this->getCreatorsQueryBuilder()
                 ->andWhere('d_c.id = :id')
                 ->setParameter('id', $id)
@@ -162,7 +146,7 @@ class CreatorRepository extends ServiceEntityRepository
     {
         $result = $this->createQueryBuilder('d_c')
             ->select('d_c.offersPaymentPlans AS offers', 'COUNT(d_c) AS count')
-            ->where('d_c.inactiveReason = :empty')
+            ->where('d_c.hiddenReason = :empty')
             ->groupBy('d_c.offersPaymentPlans')
             ->setParameter('empty', '')
             ->getQuery()
@@ -179,7 +163,7 @@ class CreatorRepository extends ServiceEntityRepository
         $result = $this->getEntityManager()->createQuery("
             SELECT d_c.$columnName AS value, COUNT(d_c.$columnName) AS count
             FROM \\App\\Entity\\Creator AS d_c
-            WHERE d_c.inactiveReason = :empty
+            WHERE d_c.hiddenReason = :empty
             GROUP BY d_c.$columnName
             ORDER BY count
         ")
@@ -241,7 +225,7 @@ class CreatorRepository extends ServiceEntityRepository
     {
         $resultData = $this->createQueryBuilder('d_c')
             ->select('COUNT(d_c)')
-            ->where('d_c.inactiveReason = :empty')
+            ->where('d_c.hiddenReason = :empty')
             ->setParameter('empty', '')
             ->getQuery()
             ->getSingleScalarResult();
@@ -271,7 +255,7 @@ class CreatorRepository extends ServiceEntityRepository
             ->leftJoin('d_c.urls', 'd_cu')
             ->select('COUNT(DISTINCT d_c.id)')
             ->where('d_cu.type = :type')
-            ->andWhere('d_c.inactiveReason = :empty')
+            ->andWhere('d_c.hiddenReason = :empty')
             ->setParameter('type', Field::URL_COMMISSIONS->value)
             ->setParameter('empty', '')
             ->getQuery()
@@ -291,15 +275,41 @@ class CreatorRepository extends ServiceEntityRepository
         return CreatorList::wrap($entities);
     }
 
-    public function getIds(bool $includeInactive): IntVec
+    public function getIds(bool $includeHidden): IntVec
     {
         $queryBuilder = $this->createQueryBuilder('d_c')->select('d_c.id');
 
-        if (!$includeInactive) {
-            $queryBuilder->where('d_c.inactiveReason = :empty')->setParameter('empty', '');
+        if (!$includeHidden) {
+            $queryBuilder->where('d_c.hiddenReason = :empty')->setParameter('empty', '');
         }
 
         // @phpstan-ignore argument.type (I don't know how to fix that)
         return new IntVec($queryBuilder->getQuery()->getSingleColumnResult());
+    }
+
+    public function getNewIds(): IntVec
+    {
+        $queryBuilder = $this->createQueryBuilder('d_c')
+            ->select('d_c.id')
+            ->join('d_c.values', 'd_cv')
+            ->where('d_cv.fieldName = :fieldName', 'd_cv.value > :value')
+            ->setParameter('fieldName', Field::DATE_ADDED->value)
+            ->setParameter('value', NewCreator::getCutoffDateStr())
+            ->orderBy('d_cv.value', SortDirection::Descending)
+        ;
+
+        // @phpstan-ignore argument.type (I don't know how to fix that)
+        return new IntVec($queryBuilder->getQuery()->getSingleColumnResult());
+    }
+
+    public function getIdsByOwnerUser(User $owner): IntVec
+    {
+        // @phpstan-ignore argument.type (I don't know how to fix that)
+        return new IntVec($this->createQueryBuilder('d_c')
+            ->select('d_c.id')
+            ->where('d_c.user = :owner')
+            ->setParameter('owner', $owner)
+            ->getQuery()
+            ->getSingleColumnResult());
     }
 }

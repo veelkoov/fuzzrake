@@ -71,6 +71,7 @@ class FiltersTest extends FuzzrakePantherTestCase
     public function testFiltersInBrowser(array $creators, array $filtersSet, array $expectedCreatorIds): void
     {
         self::persistAndFlush(...$creators, ...FiltersData::entitiesFrom($creators));
+        self::clearCache();
 
         self::$client->request('GET', '/index.php/');
 
@@ -132,7 +133,7 @@ class FiltersTest extends FuzzrakePantherTestCase
      */
     private static function creator(string $creatorIdAndName, bool $nsfw = false, bool $worksWithMinors = true,
         array $styles = [], array $otherStyles = [], array $openFor = [], bool $trackingIssues = false,
-        bool $notTracked = false, array $speciesDoes = [], string $inactiveReason = ''): Creator
+        bool $notTracked = false, array $speciesDoes = [], string $hiddenReason = ''): Creator
     {
         return UserCreator::get()
             ->setCreatorId($creatorIdAndName)
@@ -148,7 +149,7 @@ class FiltersTest extends FuzzrakePantherTestCase
             ->setOtherStyles($otherStyles)
             ->setCsTrackerIssue($trackingIssues)
             ->setCommissionsUrls($notTracked ? [] : ['https://example.com/'])
-            ->setInactiveReason($inactiveReason)
+            ->setHiddenReason($hiddenReason)
         ;
     }
 }

@@ -3,7 +3,10 @@
 {% block title %}Submission #{{ importData.submission.id }}{% endblock %}
 
 {% block body %}
-    <h1>{{ block('title') }}</h1>
+    <h1>
+        {{ block('title') }}
+        <small class="text-body-secondary">{{ importData.submission.submittedAtUtc|fragile_datetime_utc }}</small>
+    </h1>
 
     {% if not importData.isUpdate %}
         <p>Adding a new creator.</p>
@@ -11,9 +14,9 @@
         {% set creator = importData.subjectCreator %}
 
         <p>
-            Updating: <a href="{{ path('rt_main', {_fragment: creator.lastCreatorId}) }}">{{ creator.name }} ({{ creator.lastCreatorId }})</a>.
+            Updating: <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}" target="_blank">{{ creator.name }} ({{ creator.lastCreatorId }})</a>.
 
-            {% if '' != creator.inactiveReason %}
+            {% if creator.isHidden %}
                 <span id="creator-hidden-warning" class="badge bg-warning text-dark">Hidden</span>
             {% endif %}
         </p>
@@ -24,7 +27,7 @@
             Creators named similarly:
 
             {% for creator in similarlyNamedCreators %}
-                <a href="{{ path('rt_main', {_fragment: creator.lastCreatorId}) }}">{{ creator.allNames|join(' / ') }} ({{ creator.lastCreatorId }})</a>
+                <a href="{{ path('rt_creator', {creatorId: creator.lastCreatorId}) }}" target="_blank">{{ creator.allNames|join(' / ') }} ({{ creator.lastCreatorId }})</a>
                 {%- if loop.last %}.{% else %},{% endif %}
             {% endfor %}
         </p>
@@ -58,6 +61,7 @@
             <div class="collapse collapse mt-3" id="collapseEmail">
                 <div class="card card-body">
                     <span class="user-select-all">{{ importData.submission.owner.email|default('No email :(') }}</span>
+                    {{ importData.submission.owner.contactPermit?.value }}
                 </div>
             </div>
         </div>
@@ -87,7 +91,7 @@
                                     Old&nbsp;data
                                 </td>
                                 <td></td>
-                                <td>
+                                <td class="text-break">
                                     {{ field|difference('danger', importData.subjectCreator, importData.fixedData)|link_urls }}
                                 </td>
                             </tr>
@@ -98,7 +102,7 @@
                             <td class="text-end">
                                 <button class="btn btn-sm btn-outline-secondary fix-button"><i class="fa-solid fa-screwdriver-wrench"></i></button>
                             </td>
-                            <td>
+                            <td class="text-break">
                                 {{ field|difference('primary', importData.inputData, importData.fixedData)|link_urls }}
                             </td>
                         </tr>
@@ -109,7 +113,7 @@
                                 <button class="btn btn-sm btn-outline-warning clear-button"><i class="fa-solid fa-trash-can"></i></button>
                                 <button class="btn btn-sm btn-outline-secondary fix-button"><i class="fa-solid fa-screwdriver-wrench"></i></button>
                             </td>
-                            <td class="{{ new_value_class }}">
+                            <td class="text-break {{ new_value_class }}">
                                 {{ field|difference('success', importData.fixedData, importData.subjectCreator)|link_urls }}
                             </td>
                         </tr>

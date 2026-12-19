@@ -26,6 +26,7 @@ class MainController_filtersTest extends FuzzrakeWebTestCase
     public function testFiltersThroughHtmx(array $creators, array $filtersSet, array $expectedCreatorIds): void
     {
         self::persistAndFlush(...$creators, ...FiltersData::entitiesFrom($creators));
+        self::clearCache();
 
         $queryParts = [];
 

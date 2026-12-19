@@ -13,72 +13,48 @@ controllers:
 
 legacy_index:
   path: /index.html
-  controller: &redirect Symfony\Bundle\FrameworkBundle\Controller\RedirectController
-  defaults:
-    route: rt_main
+  redirect_to_route: rt_main
 
 legacy_new:
   path: /new.html
-  controller: *redirect
-  defaults:
-    route: rt_new_creators
+  redirect_to_route: rt_new_creators
 
 legacy_events:
   path: /events.html
-  controller: *redirect
-  defaults:
-    route: rt_events
+  redirect_to_route: rt_events
 
 legacy_info:
   path: /info.html
-  controller: *redirect
-  defaults:
-    route: rt_info
+  redirect_to_route: rt_info
 
 legacy_tracking:
   path: /tracking.html
-  controller: *redirect
-  defaults:
-    route: rt_tracking
+  redirect_to_route: rt_tracking
 
 legacy_maker_ids:
   path: /maker_ids.html
-  controller: *redirect
-  defaults:
-    route: rt_creator_ids
+  redirect_to_route: rt_creator_ids
 
 legacy_donate:
   path: /donate.html
-  controller: *redirect
-  defaults:
-    route: rt_donate
+  redirect_to_route: rt_donate
 
 legacy_guidelines_1:
   path: /rules.html
-  controller: *redirect
-  defaults:
-    route: rt_guidelines
+  redirect_to_route: rt_guidelines
 
 legacy_guidelines_2:
   path: /rules
-  controller: *redirect
-  defaults:
-    route: rt_guidelines
+  redirect_to_route: rt_guidelines
 
 legacy_should_know:
   path: /should_know.html
-  controller: *redirect
-  defaults:
-    route: rt_should_know
+  redirect_to_route: rt_should_know
 
 legacy_statistics:
   path: /statistics.html
-  controller: *redirect
-  defaults:
-    route: rt_statistics
+  redirect_to_route: rt_statistics
 
 legacy_reviews:
   path: /queue
-  controller: *redirect
-  defaults:
-    route: rt_reviews_and_labels
+  redirect_to_route: rt_reviews_and_labels
