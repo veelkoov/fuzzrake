@@ -6,10 +6,6 @@ ENV DEV_MACHINE="$DEV_MACHINE"
 ARG DOCKER_UID=1000
 ENV DOCKER_UID="$DOCKER_UID"
 
-# No gh in the container; manual version management & checksum validation
-ARG PIE_VERSION=1.5.5
-ARG PIE_SHA256_CHECKSUM=2ca0dff6868f1b53c095625674deef38ac698588e0a25e4321cd834a5b7553bc
-
 #
 # Packages installation
 #
@@ -29,6 +25,10 @@ RUN apk add --no-cache \
         pnpm \
         php-intl \
         util-linux
+
+# No gh in the container; manual version management & checksum validation
+ARG PIE_VERSION=1.6.4
+ARG PIE_SHA256_CHECKSUM=16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         icu-dev \
