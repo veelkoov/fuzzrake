@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 #[Small]
 class ManagerTest extends TestCase
 {
+    /** @throws ManagerConfigError */
     public function testBehaviorWithoutTrailingNewline(): void
     {
         $manager = new Manager('// Test comment without trailing \n');
@@ -22,6 +23,7 @@ class ManagerTest extends TestCase
         self::assertTrue($manager->isAccepted());
     }
 
+    /** @throws ManagerConfigError */
     public function testDetectingDelimiter(): void
     {
         $manager = new Manager('set NAME |abcdef|');
@@ -35,6 +37,7 @@ class ManagerTest extends TestCase
         self::assertSame('fedcba', $creator->getName());
     }
 
+    /** @throws ManagerConfigError */
     public function testAcceptCommand(): void
     {
         $manager = new Manager('accept');
@@ -42,6 +45,7 @@ class ManagerTest extends TestCase
         self::assertTrue($manager->isAccepted());
     }
 
+    /** @throws ManagerConfigError */
     public function testClearCommand(): void
     {
         $manager = new Manager('clear NOTES');
@@ -53,6 +57,7 @@ class ManagerTest extends TestCase
         self::assertSame('', $creator->getNotes());
     }
 
+    /** @throws ManagerConfigError */
     public function testSetCommand(): void
     {
         $manager = new Manager('set NOTES "will be added"');

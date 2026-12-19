@@ -11,6 +11,7 @@ use App\Reviews\SubmissionTopicService;
 use App\Security\Role;
 use App\Tests\TestUtils\Cases\FuzzrakeKernelTestCase;
 use App\Tests\TestUtils\TestUser;
+use App\Utils\DateTime\DateTimeException;
 use App\Utils\DateTime\UtcClock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Medium;
@@ -32,6 +33,7 @@ class SubmissionTopicServiceTest extends FuzzrakeKernelTestCase
         self::assertCount(0, $result);
     }
 
+    /** @throws DateTimeException */
     #[DataProvider('getUnreadCountsOwnTopicsDataProvider')]
     public function testGetUnreadCountsOwnTopics(?bool $topicPostRead, bool $topicPostOwned, int $expected): void
     {
@@ -79,6 +81,7 @@ class SubmissionTopicServiceTest extends FuzzrakeKernelTestCase
         ];
     }
 
+    /** @throws DateTimeException */
     public function testRegressionOnlyOwnTopicReadsCount(): void
     {
         self::mockTime();
