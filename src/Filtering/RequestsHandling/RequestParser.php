@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filtering\RequestsHandling;
 
-use App\Filtering\Consts;
+use App\Filtering\Special;
 use Symfony\Component\HttpFoundation\Request;
 use Veelkoov\Debris\Maps\StringToBool;
 use Veelkoov\Debris\Maps\StringToString;
@@ -67,7 +67,7 @@ class RequestParser
             new StringSet($strArrays->get('paymentPlans')),
             $booleans->get('isAdult'),
             $booleans->get('wantsSfw'),
-            $strArrays->get('hidden')->contains(Consts::FILTER_VALUE_INCLUDE_HIDDEN),
+            $strArrays->get('hidden')->contains(Special::INCLUDE_HIDDEN->getValueForFilter()),
             $booleans->get('creatorMode'),
             $pageNumber,
         ));

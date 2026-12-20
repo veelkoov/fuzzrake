@@ -6,20 +6,13 @@ namespace App\Filtering;
 
 use App\Utils\Traits\UtilityClass;
 
-final class Consts
+final class Consts // FIXME: Eliminate
 {
     use UtilityClass;
 
-    public const string DATA_VALUE_UNKNOWN = '';
-    public const string FILTER_VALUE_UNKNOWN = '?';
-    public const string FILTER_VALUE_OTHER = '*';
-    public const string FILTER_VALUE_TRACKING_ISSUES = '!';
-    public const string FILTER_VALUE_NOT_TRACKED = '-';
-    public const string FILTER_VALUE_INCLUDE_HIDDEN = '.';
+    public const string FILTER_LABEL_PAYPLANS_NONE = 'Not available'; // FIXME
+    public const string FILTER_LABEL_PAYPLANS_SUPPORTED = 'Available'; // FIXME
 
-    public const string FILTER_LABEL_PAYPLANS_NONE = 'Not available';
-    public const string FILTER_LABEL_PAYPLANS_SUPPORTED = 'Available';
-
-    public const string FILTER_VALUE_PAYPLANS_SUPPORTED = self::FILTER_LABEL_PAYPLANS_SUPPORTED;
-    public const string FILTER_VALUE_PAYPLANS_NONE = self::FILTER_LABEL_PAYPLANS_NONE;
+    public const string FILTER_VALUE_PAYPLANS_SUPPORTED = self::FILTER_LABEL_PAYPLANS_SUPPORTED; // FIXME
+    public const string FILTER_VALUE_PAYPLANS_NONE = self::FILTER_LABEL_PAYPLANS_NONE; // FIXME
 }

@@ -12,6 +12,7 @@ use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
 use App\Filtering\Consts;
+use App\Filtering\Special;
 use App\Utils\StrUtils;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query\Expr\Join;
@@ -215,9 +216,9 @@ class QueryChoicesAppender
     {
         if ($this->choices->paymentPlans->isNotEmpty()) {
             $this->applyOptionalBoolean($builder, 'd_c.offersPaymentPlans',
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED),
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_NONE),
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_UNKNOWN),
+                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED), // FIXME
+                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_NONE), // FIXME
+                $this->choices->paymentPlans->contains(Special::UNKNOWN->getValueForFilter()),
             );
         }
     }
@@ -266,9 +267,9 @@ class QueryChoicesAppender
 
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($this->choices->species, Consts::FILTER_VALUE_UNKNOWN);
+        $items = new SpecialItemsExtractor($this->choices->species, Special::UNKNOWN);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_UNKNOWN)) {
+        if ($items->hasSpecial(Special::UNKNOWN)) {
             $creatorSpecie = QueryBuilderUtils::getUniqueId();
 
             $conditions[] = $builder->expr()->not($builder->expr()->exists(
@@ -307,9 +308,9 @@ class QueryChoicesAppender
         $conditions = [];
 
         $items = new SpecialItemsExtractor($this->choices->openFor,
-            Consts::FILTER_VALUE_TRACKING_ISSUES, Consts::FILTER_VALUE_NOT_TRACKED);
+            Special::TRACKING_ISSUES, Special::NOT_TRACKED);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_TRACKING_ISSUES)) {
+        if ($items->hasSpecial(Special::TRACKING_ISSUES)) {
             $cvdCsTrackerIssueValueTrue = QueryBuilderUtils::getUniqueId();
 
             $conditions[] = $builder->expr()->eq('d_cvd.csTrackerIssue', ":$cvdCsTrackerIssueValueTrue");
@@ -317,7 +318,7 @@ class QueryChoicesAppender
             $builder->setParameter($cvdCsTrackerIssueValueTrue, true, ParameterType::BOOLEAN);
         }
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_NOT_TRACKED)) {
+        if ($items->hasSpecial(Special::NOT_TRACKED)) {
             $creatorUrl = QueryBuilderUtils::getUniqueId();
             $cuTypeValue = QueryBuilderUtils::getUniqueId();
 
@@ -361,9 +362,9 @@ class QueryChoicesAppender
     {
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($selectedItems, Consts::FILTER_VALUE_OTHER, Consts::FILTER_VALUE_UNKNOWN);
+        $items = new SpecialItemsExtractor($selectedItems, Special::OTHER, Special::UNKNOWN);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_OTHER)) {
+        if ($items->hasSpecial(Special::OTHER)) {
             if (null === $otherField) {
                 throw new InvalidArgumentException('Other field not selected');
             }
@@ -383,7 +384,7 @@ class QueryChoicesAppender
             $builder->setParameter($cvFieldNameValue, $otherField->value);
         }
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_UNKNOWN)) {
+        if ($items->hasSpecial(Special::UNKNOWN)) {
             $creator = QueryBuilderUtils::getUniqueId();
             $creatorValue = QueryBuilderUtils::getUniqueId();
             $cvFieldNameValue = QueryBuilderUtils::getUniqueId();
