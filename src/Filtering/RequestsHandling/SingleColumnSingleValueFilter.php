@@ -22,6 +22,8 @@ readonly class SingleColumnSingleValueFilter
             return;
         }
 
+        $extractor = new SpecialItemsExtractor($selected, Consts::)
+
         $values = QueryBuilderUtils::getUniqueId();
         $conditions = ["$this->columnRef IN (:$values)"];
 

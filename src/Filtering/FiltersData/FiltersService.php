@@ -6,6 +6,7 @@ namespace App\Filtering\FiltersData;
 
 use App\Data\Definitions\Fields\Field;
 use App\Filtering\Consts;
+use App\Filtering\Filters\StateFilterDataProvider;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\SpecialItems;
 use App\Filtering\FiltersData\Data\ItemList;
@@ -30,6 +31,7 @@ class FiltersService
         private readonly DataService $dataService,
         private readonly SpeciesFilterService $speciesFilterService,
         private readonly Cache $cache,
+        private readonly StateFilterDataProvider $stateFilterDataProvider,
     ) {
     }
 
@@ -47,7 +49,7 @@ class FiltersService
             $this->getOpenFor(),
             $this->getValuesFilterData(Field::LANGUAGES),
             $this->getCountriesFilterData(),
-            $this->getStatesFilterData(),
+            $this->stateFilterDataProvider->getFilterData(),
             $this->speciesFilterService->getFilterData(),
             $this->getHiddenFilterData(),
         ), CacheTags::CREATORS, __METHOD__);
@@ -79,25 +81,6 @@ class FiltersService
 
         foreach ($result->items as $item) {
             $item->subitems->sort();
-        }
-
-        return FilterData::from($result, $this->dataService->countActiveCreators());
-    }
-
-    public function getStatesFilterData(): FilterData
-    {
-        $unknown = SpecialItems::newUnknown();
-        $result = new MutableFilterData($unknown);
-
-        $statesData = $this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE);
-
-        foreach ($statesData as $state => $count) {
-            if ('' === $state) {
-                $unknown->incCount($count);
-                continue;
-            }
-
-            $result->items->addOrIncItem($state, $count);
         }
 
         return FilterData::from($result, $this->dataService->countActiveCreators());

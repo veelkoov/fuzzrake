@@ -1,7 +1,6 @@
 ---
 parameters:
-  filters:
-    states:
+  app.filters.states:
       - "Alaska"
       - "Alabama"
       - "Arkansas"
