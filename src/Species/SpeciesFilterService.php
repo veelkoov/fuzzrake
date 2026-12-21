@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Species;
 
-use App\Filtering\FiltersData\Builder\SpecialItems;
+use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\Data\ItemList;
 use App\Filtering\FiltersData\Data\SpecialItemList;
 use App\Filtering\FiltersData\FilterData;
@@ -36,7 +36,7 @@ final class SpeciesFilterService
         $items = $this->getSpeciesList($this->species->getAsTree(), $stats, $allCount);
 
         $knownCount = $this->repository->countActiveCreatorsHavingSpeciesDefined();
-        $unknown = SpecialItem::from(SpecialItems::newUnknown($allCount - $knownCount), $allCount);
+        $unknown = SpecialItem::from(MutableSpecialItem::newUnknown($allCount - $knownCount), $allCount);
 
         return new FilterData($items, SpecialItemList::of($unknown));
     }

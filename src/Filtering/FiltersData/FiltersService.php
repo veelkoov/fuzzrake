@@ -7,7 +7,7 @@ namespace App\Filtering\FiltersData;
 use App\Data\Definitions\Fields\Field;
 use App\Filtering\Consts;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
-use App\Filtering\FiltersData\Builder\SpecialItems;
+use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\Data\ItemList;
 use App\Filtering\FiltersData\Data\SpecialItemList;
 use App\Repository\CreatorOfferStatusRepository;
@@ -55,7 +55,7 @@ class FiltersService
 
     public function getCountriesFilterData(): FilterData
     {
-        $unknown = SpecialItems::newUnknown();
+        $unknown = MutableSpecialItem::newUnknown();
         $result = new MutableFilterData($unknown);
 
         foreach ($this->countriesDataService->getRegions() as $regionName) {
@@ -86,7 +86,7 @@ class FiltersService
 
     public function getStatesFilterData(): FilterData
     {
-        $unknown = SpecialItems::newUnknown();
+        $unknown = MutableSpecialItem::newUnknown();
         $result = new MutableFilterData($unknown);
 
         $statesData = $this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE);
@@ -113,8 +113,8 @@ class FiltersService
         $activeCount = $this->dataService->countActiveCreators();
         $nonTrackedCount = $activeCount - $trackedCount;
 
-        $trackingIssues = SpecialItems::newTrackingIssues($issuesCount);
-        $notTracked = SpecialItems::newNotTracked($nonTrackedCount);
+        $trackingIssues = MutableSpecialItem::newTrackingIssues($issuesCount);
+        $notTracked = MutableSpecialItem::newNotTracked($nonTrackedCount);
         $result = new MutableFilterData($trackingIssues, $notTracked);
 
         foreach ($this->offerStatusRepository->getDistinctWithOpenCount() as $offer => $openCount) {
@@ -128,7 +128,7 @@ class FiltersService
     {
         $stats = $this->creatorRepository->getActiveOffersPaymentPlansStats();
 
-        $result = new MutableFilterData(SpecialItems::newUnknown($stats->getOrDefaultOf(null, 0)));
+        $result = new MutableFilterData(MutableSpecialItem::newUnknown($stats->getOrDefaultOf(null, 0)));
         $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_NONE, $stats->getOrDefaultOf(false, 0));
         $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED, $stats->getOrDefaultOf(true, 0));
 
@@ -142,7 +142,7 @@ class FiltersService
     {
         $hiddenCount = $this->dataService->countAllCreators() - $this->dataService->countActiveCreators();
 
-        return FilterData::from(new MutableFilterData(SpecialItems::newHidden($hiddenCount)), $this->dataService->countAllCreators());
+        return FilterData::from(new MutableFilterData(MutableSpecialItem::newHidden($hiddenCount)), $this->dataService->countAllCreators());
     }
 
     public function getValuesFilterData(Field $primaryField, ?Field $otherField = null): FilterData
@@ -151,10 +151,10 @@ class FiltersService
 
         $unknownCount = $this->dataService->countActiveCreators()
             - $this->dataService->countActiveCreatorsHavingAnyOf(...$fields);
-        $specialItems = [SpecialItems::newUnknown($unknownCount)];
+        $specialItems = [MutableSpecialItem::newUnknown($unknownCount)];
 
         if (null !== $otherField) {
-            $specialItems[] = SpecialItems::newOther($this->dataService->countActiveCreatorsHavingAnyOf($otherField));
+            $specialItems[] = MutableSpecialItem::newOther($this->dataService->countActiveCreatorsHavingAnyOf($otherField));
         }
 
         $specialItems = SpecialItemList::from($specialItems, $this->dataService->countActiveCreators());

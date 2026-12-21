@@ -9,6 +9,6 @@ use Veelkoov\Debris\Vecs\Base\DVec;
 /**
  * @extends DVec<MutableSpecialItem>
  */
-final class MutableSpecialItemList extends DVec
+final class MutableSpecialItemVec extends DVec
 {
 }
