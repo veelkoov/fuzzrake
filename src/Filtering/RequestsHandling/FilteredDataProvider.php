@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filtering\RequestsHandling;
 
+use App\Filtering\Filters\PaymentPlansFilter;
 use App\Repository\CreatorRepository;
 use App\Service\Cache;
 use App\Service\DataService;
@@ -19,6 +20,7 @@ class FilteredDataProvider
         private readonly CreatorRepository $repository,
         private readonly DataService $dataService,
         private readonly Cache $cache,
+        private readonly PaymentPlansFilter $paymentPlansFilter,
     ) {
     }
 
@@ -41,7 +43,7 @@ class FilteredDataProvider
     {
         $builder = $this->repository->createQueryBuilder('d_c')
             ->leftJoin('d_c.volatileData', 'd_cvd')->addSelect('d_cvd'); // One-to-one, nullable, hydrated always anyway
-        $appender = new QueryChoicesAppender($choices);
+        $appender = new QueryChoicesAppender($this->paymentPlansFilter, $choices);
         $appender->applyChoices($builder);
 
         $query = $builder->getQuery();

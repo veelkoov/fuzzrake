@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\ByNamespace\Twig;
 
-use App\Filtering\FiltersData\Data\ItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
 use App\Filtering\FiltersData\Item;
 use App\Twig\AppExtensions;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,7 +18,7 @@ class AppExtensionsTest extends TestCase
     {
         $subject = new AppExtensions();
 
-        $input = new ItemList([
+        $input = new ItemVec([
             // anyTHIng won't match
             new Item('anything1', 'something', 0, 0.0),
             new Item('anything2', 'will not match', 0, 0.0),

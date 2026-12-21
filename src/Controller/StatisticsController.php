@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Data\Definitions\Fields\Field;
-use App\Filtering\FiltersData\Data\ItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
 use App\Filtering\FiltersData\FilterData;
 use App\Filtering\FiltersData\FiltersService;
 use App\Filtering\FiltersData\Item;
@@ -106,9 +106,9 @@ class StatisticsController extends AbstractController
         return $result;
     }
 
-    private function getLeafItems(ItemList $input): ItemList
+    private function getLeafItems(ItemVec $input): ItemVec
     {
-        $result = new ItemList();
+        $result = new ItemVec();
 
         foreach ($input as $item) {
             if ($item->subitems->isEmpty()) {
@@ -121,7 +121,7 @@ class StatisticsController extends AbstractController
         return $result->freeze();
     }
 
-    private function prepareListData(ItemList $items): ItemList
+    private function prepareListData(ItemVec $items): ItemVec
     {
         return $items->sorted(function (Item $itemA, Item $itemB) {
             if ($itemA->count !== $itemB->count) {

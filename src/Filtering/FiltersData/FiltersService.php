@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Filtering\FiltersData;
 
 use App\Data\Definitions\Fields\Field;
-use App\Filtering\Consts;
+use App\Filtering\Filters\PaymentPlansFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
-use App\Filtering\FiltersData\Data\ItemList;
-use App\Filtering\FiltersData\Data\SpecialItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
+use App\Filtering\FiltersData\Data\SpecialItemVec;
 use App\Repository\CreatorOfferStatusRepository;
 use App\Repository\CreatorRepository;
 use App\Repository\CreatorVolatileDataRepository;
@@ -30,6 +30,7 @@ class FiltersService
         private readonly DataService $dataService,
         private readonly SpeciesFilterService $speciesFilterService,
         private readonly Cache $cache,
+        private readonly PaymentPlansFilter $paymentPlansFilter,
     ) {
     }
 
@@ -41,7 +42,7 @@ class FiltersService
         return $this->cache->get(fn () => new FiltersData(
             $this->getValuesFilterData(Field::PRODUCTS, Field::OTHER_PRODUCTS),
             $this->getValuesFilterData(Field::STYLES, Field::OTHER_STYLES),
-            $this->getPaymentPlans(),
+            $this->paymentPlansFilter->getData(),
             $this->getValuesFilterData(Field::FEATURES, Field::OTHER_FEATURES),
             $this->getValuesFilterData(Field::OFFERS),
             $this->getOpenFor(),
@@ -124,17 +125,6 @@ class FiltersService
         return FilterData::from($result, $this->dataService->countActiveCreators());
     }
 
-    private function getPaymentPlans(): FilterData
-    {
-        $stats = $this->creatorRepository->getActiveOffersPaymentPlansStats();
-
-        $result = new MutableFilterData(MutableSpecialItem::newUnknown($stats->getOrDefaultOf(null, 0)));
-        $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_NONE, $stats->getOrDefaultOf(false, 0));
-        $result->items->addOrIncItem(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED, $stats->getOrDefaultOf(true, 0));
-
-        return FilterData::from($result, $this->dataService->countActiveCreators());
-    }
-
     /**
      * @throws UnexpectedResultException
      */
@@ -157,9 +147,9 @@ class FiltersService
             $specialItems[] = MutableSpecialItem::newOther($this->dataService->countActiveCreatorsHavingAnyOf($otherField));
         }
 
-        $specialItems = SpecialItemList::from($specialItems, $this->dataService->countActiveCreators());
+        $specialItems = SpecialItemVec::from($specialItems, $this->dataService->countActiveCreators());
 
-        $items = ItemList::mapFrom(
+        $items = ItemVec::mapFrom(
             $this->dataService->countDistinctInActiveCreatorsHaving($primaryField),
             fn (int $count, string $item): Item => new Item($item, $item, $count, Item::calcPopular($count, $this->dataService->countActiveCreators())),
         );

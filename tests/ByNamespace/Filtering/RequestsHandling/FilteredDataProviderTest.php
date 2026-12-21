@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\ByNamespace\Filtering\RequestsHandling;
 
+use App\Filtering\Filters\PaymentPlansFilter;
 use App\Filtering\RequestsHandling\Choices;
 use App\Filtering\RequestsHandling\FilteredDataProvider;
 use App\Service\DataService;
@@ -41,7 +42,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(PaymentPlansFilter::class));
 
         $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
@@ -62,7 +63,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3, $a4, $a5, $a6, $a7);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(PaymentPlansFilter::class));
 
         $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001', self::creatorsListToCreatorIdList($result));
@@ -107,7 +108,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::flush();
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(PaymentPlansFilter::class));
 
         $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: true, pageNumber: $pageRequested);
 

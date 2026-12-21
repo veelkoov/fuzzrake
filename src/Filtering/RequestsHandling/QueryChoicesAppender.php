@@ -11,7 +11,7 @@ use App\Entity\CreatorLabel;
 use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
-use App\Filtering\Consts;
+use App\Filtering\Filters\PaymentPlansFilter;
 use App\Filtering\Special;
 use App\Utils\StrUtils;
 use Doctrine\DBAL\ParameterType;
@@ -24,6 +24,7 @@ use Veelkoov\Debris\Sets\StringSet;
 class QueryChoicesAppender
 {
     public function __construct(
+        private readonly PaymentPlansFilter $paymentPlansFilter, // TODO: Not like this
         private readonly Choices $choices,
     ) {
     }
@@ -46,7 +47,7 @@ class QueryChoicesAppender
         $this->applyCountries($builder);
         $this->applyStates($builder);
         $this->applyOpenFor($builder);
-        $this->applyPaymentPlans($builder);
+        $this->paymentPlansFilter->applyQuery($builder, $this->choices);
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
         $this->applyWorksWithMinors($builder);
@@ -210,45 +211,6 @@ class QueryChoicesAppender
                 ->setParameter($cvFieldName, Field::WORKS_WITH_MINORS->value)
                 ->setParameter($cvValueTrue, StrUtils::asStr(true));
         }
-    }
-
-    private function applyPaymentPlans(QueryBuilder $builder): void
-    {
-        if ($this->choices->paymentPlans->isNotEmpty()) {
-            $this->applyOptionalBoolean($builder, 'd_c.offersPaymentPlans',
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED), // FIXME
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_NONE), // FIXME
-                $this->choices->paymentPlans->contains(Special::UNKNOWN->getValueForFilter()),
-            );
-        }
-    }
-
-    private function applyOptionalBoolean(QueryBuilder $builder, string $fieldReference, bool $wantsTrue,
-        bool $wantsFalse, bool $wantsNull): void
-    {
-        if ($wantsFalse && $wantsTrue && $wantsNull) {
-            return;
-        }
-
-        $conditions = [];
-
-        if ($wantsNull) {
-            $conditions[] = $builder->expr()->isNull($fieldReference);
-        }
-
-        if ($wantsTrue) {
-            $aTrue = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aTrue");
-            $builder->setParameter($aTrue, true, ParameterType::BOOLEAN);
-        }
-
-        if ($wantsFalse) {
-            $aFalse = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aFalse");
-            $builder->setParameter($aFalse, false, ParameterType::BOOLEAN);
-        }
-
-        QueryBuilderUtils::andWhere($builder, $conditions);
     }
 
     private function applyWantsHidden(QueryBuilder $builder): void

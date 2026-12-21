@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Filtering\FiltersData;
 
 use App\Filtering\FiltersData\Builder\MutableItem;
-use App\Filtering\FiltersData\Data\ItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
 
 readonly class Item
 {
@@ -14,7 +14,7 @@ readonly class Item
         public string $label,
         public int $count,
         public float $popularity,
-        public ItemList $subitems = new ItemList(),
+        public ItemVec $subitems = new ItemVec(),
     ) {
     }
 
@@ -25,7 +25,7 @@ readonly class Item
             $source->label,
             $source->getCount(),
             self::calcPopular($source->getCount(), $totalForPopularity),
-            ItemList::from($source->subitems, $totalForPopularity),
+            ItemVec::from($source->subitems, $totalForPopularity),
         );
     }
 

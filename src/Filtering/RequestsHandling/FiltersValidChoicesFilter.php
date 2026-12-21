@@ -8,17 +8,23 @@ use App\Data\Definitions\Features;
 use App\Data\Definitions\Offers;
 use App\Data\Definitions\Products;
 use App\Data\Definitions\Styles;
-use App\Filtering\Consts;
+use App\Filtering\Filters\PaymentPlansFilter;
+use App\Filtering\FiltersData\FilterData;
+use App\Filtering\FiltersData\Item;
+use App\Filtering\FiltersData\SpecialItem;
 use App\Filtering\Special;
 use App\Service\DataService;
 use App\Species\SpeciesService;
 use Veelkoov\Debris\Sets\StringSet;
+use Veelkoov\Debris\Vecs\StringVec;
 
 class FiltersValidChoicesFilter
 {
     public function __construct(
+        // TODO: This will possibly only contain filters or be eliminated
         private readonly DataService $dataService,
         private readonly SpeciesService $speciesService,
+        private readonly PaymentPlansFilter $paymentPlansFilter,
     ) {
     }
 
@@ -46,8 +52,7 @@ class FiltersValidChoicesFilter
         $openFor = self::onlyValidValues($choices->openFor,
             $this->dataService->getOpenFor(), Special::NOT_TRACKED, Special::TRACKING_ISSUES);
 
-        $paymentPlans = self::onlyValidValues($choices->paymentPlans,
-            StringSet::of(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED, Consts::FILTER_VALUE_PAYPLANS_NONE, Special::UNKNOWN->getValueForFilter()));
+        $paymentPlans = self::onlyValidValues2($choices->paymentPlans, $this->paymentPlansFilter->getData());
 
         return new Choices(
             $choices->creatorId,
@@ -70,7 +75,13 @@ class FiltersValidChoicesFilter
         );
     }
 
-    private static function onlyValidValues(StringSet $givenOptions, StringSet $validOptions, Special ...$additionalValidOptions): StringSet
+    private static function onlyValidValues2(StringSet $choices, FilterData $data): StringSet // FIXME: duh
+    {
+        return $choices->intersect(StringVec::mapFrom($data->items, static fn (Item $item) => $item->value)
+            ->plusAll(StringVec::mapFrom($data->specialItems, static fn (SpecialItem $item) => $item->item->getValueForFilter())));
+    }
+
+    private static function onlyValidValues(StringSet $givenOptions, StringSet $validOptions, Special ...$additionalValidOptions): StringSet // FIXME: replace w/above
     {
         $additionalValidOptions = arr_map($additionalValidOptions, static fn (Special $special) => $special->getValueForFilter());
 
