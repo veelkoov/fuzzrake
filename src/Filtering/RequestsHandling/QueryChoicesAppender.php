@@ -267,7 +267,7 @@ class QueryChoicesAppender
 
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($this->choices->species, Special::UNKNOWN);
+        $items = new FilterChoices($this->choices->species, Special::UNKNOWN);
 
         if ($items->hasSpecial(Special::UNKNOWN)) {
             $creatorSpecie = QueryBuilderUtils::getUniqueId();
@@ -307,7 +307,7 @@ class QueryChoicesAppender
     {
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($this->choices->openFor,
+        $items = new FilterChoices($this->choices->openFor,
             Special::TRACKING_ISSUES, Special::NOT_TRACKED);
 
         if ($items->hasSpecial(Special::TRACKING_ISSUES)) {
@@ -362,7 +362,7 @@ class QueryChoicesAppender
     {
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($selectedItems, Special::OTHER, Special::UNKNOWN);
+        $items = new FilterChoices($selectedItems, Special::OTHER, Special::UNKNOWN);
 
         if ($items->hasSpecial(Special::OTHER)) {
             if (null === $otherField) {

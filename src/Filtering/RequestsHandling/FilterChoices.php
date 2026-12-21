@@ -8,7 +8,7 @@ use App\Filtering\Special;
 use Veelkoov\Debris\Maps\StringToBool;
 use Veelkoov\Debris\Sets\StringSet;
 
-class SpecialItemsExtractor
+class FilterChoices
 {
     private readonly StringToBool $special;
     public readonly StringSet $common;
