@@ -11,7 +11,10 @@ jQuery(() => {
 
 function setupContactPermitProsCons() {
   const contactLevelProsCons = jQuery(".pros-cons-contact-options");
-  const contactPermit = new Radio("contact_permit_form[contactPermit]", refresh);
+  const contactPermit = new Radio(
+    "contact_permit_form[contactPermit]",
+    refresh,
+  );
 
   function refresh(immediate = false): void {
     const animationsDuration: JQuery.Duration = immediate ? 0 : "fast";

@@ -18,7 +18,7 @@ class SubmissionsControllerTest extends FuzzrakePantherTestCase
 {
     use MocksTrait;
 
-    public function testSubmissionManagementSmokeTest(): void
+    public function testSubmissionManagementSmokeTest(): void // FIXME: Flaky test :(
     {
         self::haveAnAdminUser();
 
