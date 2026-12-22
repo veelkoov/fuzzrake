@@ -8,8 +8,9 @@ use App\Data\Definitions\Features;
 use App\Data\Definitions\Offers;
 use App\Data\Definitions\Products;
 use App\Data\Definitions\Styles;
+use App\Filtering\Filters\Filter;
+use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
-use App\Filtering\FiltersData\FilterData;
 use App\Filtering\FiltersData\Item;
 use App\Filtering\FiltersData\SpecialItem;
 use App\Filtering\Special;
@@ -25,10 +26,11 @@ class FiltersValidChoicesFilter
         private readonly DataService $dataService,
         private readonly SpeciesService $speciesService,
         private readonly PaymentPlansFilter $paymentPlansFilter,
+        private readonly HiddenFilter $hiddenFilter,
     ) {
     }
 
-    public function getOnlyValidChoices(Choices $choices): Choices
+    public function getOnlyValidChoices(FiltersChoices $choices): FiltersChoices
     {
         $countries = self::onlyValidValues($choices->countries,
             $this->dataService->getCountries(), Special::UNKNOWN);
@@ -52,9 +54,10 @@ class FiltersValidChoicesFilter
         $openFor = self::onlyValidValues($choices->openFor,
             $this->dataService->getOpenFor(), Special::NOT_TRACKED, Special::TRACKING_ISSUES);
 
-        $paymentPlans = self::onlyValidValues2($choices->paymentPlans, $this->paymentPlansFilter->getData());
+        $paymentPlans = self::onlyValidValues2($choices->paymentPlans, $this->paymentPlansFilter);
+        $hidden = self::onlyValidValues2($choices->hidden, $this->hiddenFilter);
 
-        return new Choices(
+        return new FiltersChoices(
             $choices->creatorId,
             $choices->textSearch,
             $countries,
@@ -67,18 +70,21 @@ class FiltersValidChoicesFilter
             $openFor,
             $species,
             $paymentPlans,
+            $hidden,
             $choices->isAdult,
             $choices->wantsSfw,
-            $choices->wantsHidden,
             $choices->creatorMode,
             $choices->pageNumber,
         );
     }
 
-    private static function onlyValidValues2(StringSet $choices, FilterData $data): StringSet // FIXME: duh
+    private static function onlyValidValues2(StringSet $choices, Filter $filter): StringSet // FIXME: duh
     {
-        return $choices->intersect(StringVec::mapFrom($data->items, static fn (Item $item) => $item->value)
-            ->plusAll(StringVec::mapFrom($data->specialItems, static fn (SpecialItem $item) => $item->item->getValueForFilter())));
+        $itemsValues = StringVec::mapFrom($filter->getData()->items, static fn (Item $item) => $item->value);
+        $specialItemValues = StringVec::mapFrom($filter->getData()->specialItems,
+            static fn (SpecialItem $item) => $item->item->getValueForFilter());
+
+        return $choices->intersect($itemsValues->plusAll($specialItemValues));
     }
 
     private static function onlyValidValues(StringSet $givenOptions, StringSet $validOptions, Special ...$additionalValidOptions): StringSet // FIXME: replace w/above

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filtering\FiltersData;
 
 use App\Data\Definitions\Fields\Field;
+use App\Filtering\Filters\Filter;
+use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
@@ -31,7 +33,20 @@ class FiltersService
         private readonly SpeciesFilterService $speciesFilterService,
         private readonly Cache $cache,
         private readonly PaymentPlansFilter $paymentPlansFilter,
+        private readonly HiddenFilter $hiddenFilter,
     ) {
+    }
+
+    /**
+     * @return list<Filter>
+     */
+    public function getFilters(): array
+    {
+        return [
+            $this->paymentPlansFilter,
+            $this->hiddenFilter,
+            // TODO: All should be here
+        ];
     }
 
     /**
@@ -50,7 +65,7 @@ class FiltersService
             $this->getCountriesFilterData(),
             $this->getStatesFilterData(),
             $this->speciesFilterService->getFilterData(),
-            $this->getHiddenFilterData(),
+            $this->hiddenFilter->getData(),
         ), CacheTags::CREATORS, __METHOD__);
     }
 
@@ -123,16 +138,6 @@ class FiltersService
         }
 
         return FilterData::from($result, $this->dataService->countActiveCreators());
-    }
-
-    /**
-     * @throws UnexpectedResultException
-     */
-    private function getHiddenFilterData(): FilterData
-    {
-        $hiddenCount = $this->dataService->countAllCreators() - $this->dataService->countActiveCreators();
-
-        return FilterData::from(new MutableFilterData(MutableSpecialItem::newHidden($hiddenCount)), $this->dataService->countAllCreators());
     }
 
     public function getValuesFilterData(Field $primaryField, ?Field $otherField = null): FilterData

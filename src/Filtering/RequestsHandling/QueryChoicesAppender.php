@@ -11,7 +11,7 @@ use App\Entity\CreatorLabel;
 use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
-use App\Filtering\Filters\PaymentPlansFilter;
+use App\Filtering\FiltersData\FiltersService;
 use App\Filtering\Special;
 use App\Utils\StrUtils;
 use Doctrine\DBAL\ParameterType;
@@ -24,8 +24,8 @@ use Veelkoov\Debris\Sets\StringSet;
 class QueryChoicesAppender
 {
     public function __construct(
-        private readonly PaymentPlansFilter $paymentPlansFilter, // TODO: Not like this
-        private readonly Choices $choices,
+        private readonly FiltersService $filtersService,
+        private readonly FiltersChoices $choices,
     ) {
     }
 
@@ -47,16 +47,18 @@ class QueryChoicesAppender
         $this->applyCountries($builder);
         $this->applyStates($builder);
         $this->applyOpenFor($builder);
-        $this->paymentPlansFilter->applyQuery($builder, $this->choices);
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
         $this->applyWorksWithMinors($builder);
-        $this->applyWantsHidden($builder);
         $this->applyCreatorValuesCount($builder, $this->choices->offers, Field::OFFERS);
         $this->applyCreatorValuesCount($builder, $this->choices->styles, Field::STYLES, Field::OTHER_STYLES);
         $this->applyCreatorValuesCount($builder, $this->choices->products, Field::PRODUCTS, Field::OTHER_PRODUCTS);
         $this->applyCreatorValuesCount($builder, $this->choices->features, Field::FEATURES, Field::OTHER_FEATURES, true);
         $this->applyCreatorValuesCount($builder, $this->choices->languages, Field::LANGUAGES);
+
+        foreach ($this->filtersService->getFilters() as $filter) {
+            $filter->applyQuery($builder, $this->choices);
+        }
     }
 
     private function applyOrder(QueryBuilder $builder): void
@@ -210,14 +212,6 @@ class QueryChoicesAppender
             ))
                 ->setParameter($cvFieldName, Field::WORKS_WITH_MINORS->value)
                 ->setParameter($cvValueTrue, StrUtils::asStr(true));
-        }
-    }
-
-    private function applyWantsHidden(QueryBuilder $builder): void
-    {
-        if (!$this->choices->wantsHidden) {
-            new SingleColumnSingleValueFilter('d_c.hiddenReason', nullable: false)
-                ->applyChoicesTo(StringSet::of(''), $builder);
         }
     }
 

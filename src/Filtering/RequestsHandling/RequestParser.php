@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filtering\RequestsHandling;
 
-use App\Filtering\Special;
 use Symfony\Component\HttpFoundation\Request;
 use Veelkoov\Debris\Maps\StringToBool;
 use Veelkoov\Debris\Maps\StringToString;
@@ -44,7 +43,7 @@ class RequestParser
     ) {
     }
 
-    public function getChoices(Request $request): Choices
+    public function getChoices(Request $request): FiltersChoices
     {
         $strArrays = self::getStrArraysFromRequest($request);
         $booleans = self::getBooleansFromRequest($request);
@@ -52,7 +51,7 @@ class RequestParser
 
         $pageNumber = $request->query->getInt('page', 1);
 
-        return $this->filter->getOnlyValidChoices(new Choices(
+        return $this->filter->getOnlyValidChoices(new FiltersChoices(
             $strings->get('creatorId'),
             $strings->get('textSearch'),
             new StringSet($strArrays->get('countries')),
@@ -65,9 +64,9 @@ class RequestParser
             new StringSet($strArrays->get('openFor')),
             new StringSet($strArrays->get('species')),
             new StringSet($strArrays->get('paymentPlans')),
+            new StringSet($strArrays->get('hidden')),
             $booleans->get('isAdult'),
             $booleans->get('wantsSfw'),
-            $strArrays->get('hidden')->contains(Special::INCLUDE_HIDDEN->getValueForFilter()),
             $booleans->get('creatorMode'),
             $pageNumber,
         ));

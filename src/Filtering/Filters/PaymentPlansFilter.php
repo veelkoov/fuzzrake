@@ -7,7 +7,7 @@ namespace App\Filtering\Filters;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\FilterData;
-use App\Filtering\RequestsHandling\Choices;
+use App\Filtering\RequestsHandling\FiltersChoices;
 use App\Filtering\RequestsHandling\QueryBuilderUtils;
 use App\Filtering\Special;
 use App\Repository\CreatorRepository;
@@ -40,7 +40,7 @@ class PaymentPlansFilter implements Filter
     }
 
     #[Override]
-    public function applyQuery(QueryBuilder $builder, Choices $choices): void
+    public function applyQuery(QueryBuilder $builder, FiltersChoices $choices): void
     {
         if ($choices->paymentPlans->isNotEmpty()) {
             $this->applyOptionalBoolean($builder, 'd_c.offersPaymentPlans',

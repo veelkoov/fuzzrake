@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\ByNamespace\Filtering\RequestsHandling;
 
+use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
-use App\Filtering\RequestsHandling\Choices;
+use App\Filtering\RequestsHandling\FiltersChoices;
 use App\Filtering\RequestsHandling\FiltersValidChoicesFilter;
 use App\Repository\CreatorRepository;
 use App\Service\DataService;
@@ -28,9 +29,10 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
             $this->getDataServiceMock(),
             $this->getSpeciesServiceMock(),
             $this->getPaymentPlansFilterStub(),
+            new HiddenFilter(self::getDataServiceStub()),
         );
 
-        $choices = new Choices(
+        $choices = new FiltersChoices(
             '',
             '',
             StringSet::of('FI', '?', 'UK', '*'),
@@ -43,7 +45,7 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
             StringSet::of('Pancakes', '!', '-', 'Kettles', '*'),
             StringSet::of('Birds', '?', 'Furniture', '*'),
             StringSet::of('None', 'Not available', 'Available', '?', '*', 'Waffles', ''),
-            false, false, false, false, 1);
+            new StringSet(), false, false, false, 1);
 
         $result = $subject->getOnlyValidChoices($choices);
 
@@ -63,10 +65,8 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
     {
         $creatorRepository = self::createStub(CreatorRepository::class);
         $creatorRepository->method('getActiveOffersPaymentPlansStats')->willReturn(new NullBoolToInt()->set(null, 1)->set(false, 1)->set(true, 1));
-        $dataServiceStub = self::createStub(DataService::class);
-        $dataServiceStub->method('countActiveCreators')->willReturn(1);
 
-        return new PaymentPlansFilter($creatorRepository, $dataServiceStub);
+        return new PaymentPlansFilter($creatorRepository, self::getDataServiceStub());
     }
 
     private function getDataServiceMock(): DataService

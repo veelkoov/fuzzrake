@@ -9,6 +9,7 @@ use App\Entity\Submission;
 use App\Entity\User;
 use App\IuHandling\SubmissionService;
 use App\Repository\SubmissionRepository;
+use App\Service\DataService;
 use App\Service\EmailService;
 use App\Tracking\Data\AnalysisInput;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
@@ -74,5 +75,14 @@ trait MocksTrait
 
         // @phpstan-ignore method.nonObject,return.type (false-positive)
         return $mockedService->getEntityForSubmission($user, $submissionData, $isUpdate);
+    }
+
+    protected function getDataServiceStub(int $countAllCreators = 1, int $countActiveCreators = 1): DataService
+    {
+        $result = self::createStub(DataService::class);
+        $result->method('countAllCreators')->willReturn($countAllCreators);
+        $result->method('countActiveCreators')->willReturn($countActiveCreators);
+
+        return $result;
     }
 }

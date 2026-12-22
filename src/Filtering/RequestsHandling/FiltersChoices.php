@@ -10,7 +10,7 @@ use App\Utils\Pagination\Pagination;
 use JsonException;
 use Veelkoov\Debris\Sets\StringSet;
 
-readonly class Choices
+readonly class FiltersChoices
 {
     public function __construct(
         public string $creatorId,
@@ -25,37 +25,13 @@ readonly class Choices
         public StringSet $openFor,
         public StringSet $species,
         public StringSet $paymentPlans,
+        public StringSet $hidden,
         public bool $isAdult,
         public bool $wantsSfw,
-        public bool $wantsHidden,
         public bool $creatorMode,
         public int $pageNumber,
         public int $pageSize = Pagination::PAGE_SIZE,
     ) {
-    }
-
-    public function changePage(int $newPageNumber): self
-    {
-        return new self(
-            $this->creatorId,
-            $this->textSearch,
-            $this->countries,
-            $this->states,
-            $this->languages,
-            $this->styles,
-            $this->features,
-            $this->products,
-            $this->offers,
-            $this->openFor,
-            $this->species,
-            $this->paymentPlans,
-            $this->isAdult,
-            $this->wantsSfw,
-            $this->wantsHidden,
-            $this->creatorMode,
-            $newPageNumber,
-            $this->pageSize,
-        );
     }
 
     public function getCacheDigest(): string
