@@ -1,14 +1,11 @@
 ---
 - name: "Build PHP-FPM Docker image"
-  community.docker.docker_image:
-    build:
-      path: "{{ deployment_path }}/docker/php-fpm"
-      pull: true
-    force_source: true
+  community.docker.docker_image_build:
     name: "{{ environment_php_fpm_docker_image_name }}"
-    source: "build"
-    state: "present"
-  run_once: true # This obviously will fail if envs were on separate machines
+    path: "{{ deployment_path }}/docker/php-fpm"
+    pull: true
+    rebuild: "always"
+  run_once: true # This obviously would fail if envs were on separate machines
 
 - name: "Setup PHP-FPM Docker container"
   community.docker.docker_container:

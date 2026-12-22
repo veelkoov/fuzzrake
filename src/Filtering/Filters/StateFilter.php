@@ -6,12 +6,15 @@ namespace App\Filtering\Filters;
 
 use App\Data\Definitions\Fields\Field;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
-use App\Filtering\FiltersData\Builder\SpecialItems;
+use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\FilterData;
+use App\Filtering\RequestsHandling\FiltersChoices;
 use App\Service\DataService;
+use Doctrine\ORM\QueryBuilder;
+use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-class StateFilterDataProvider implements Filter
+class StateFilter implements Filter
 {
     public function __construct(
         #[Autowire(param: 'app.filters.states')] private readonly array $states,
@@ -19,11 +22,11 @@ class StateFilterDataProvider implements Filter
     ) {
     }
 
-    #[\Override]
-    public function getFilterData(): FilterData
+    #[Override]
+    public function getData(): FilterData
     {
-        $unknown = SpecialItems::newUnknown();
-        $other = SpecialItems::newOther();
+        $unknown = MutableSpecialItem::newUnknown();
+        $other = MutableSpecialItem::newOther();
         $result = new MutableFilterData($unknown, $other);
 
         $statesData = $this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE);
@@ -39,5 +42,11 @@ class StateFilterDataProvider implements Filter
         }
 
         return FilterData::from($result, $this->dataService->countActiveCreators());
+    }
+
+    #[Override]
+    public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void
+    {
+        // TODO: Implement applyQuery() method.
     }
 }

@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Filtering\RequestsHandling;
+namespace App\Filtering\Filters\Query;
 
-use App\Filtering\Consts;
+use App\Filtering\RequestsHandling\QueryBuilderUtils;
+use App\Filtering\Special;
 use Doctrine\ORM\QueryBuilder;
 use Veelkoov\Debris\Sets\StringSet;
 
-readonly class SingleColumnSingleValueFilter
+readonly class TextColumnSingleValueFilter
 {
+    private const string DATA_VALUE_UNKNOWN = '';
+
     public function __construct(
         private string $columnRef,
         private bool $nullable,
@@ -22,16 +25,14 @@ readonly class SingleColumnSingleValueFilter
             return;
         }
 
-        $extractor = new SpecialItemsExtractor($selected, Consts::)
-
         $values = QueryBuilderUtils::getUniqueId();
         $conditions = ["$this->columnRef IN (:$values)"];
 
         if (!$this->nullable) {
-            $selected = $selected->map(static fn ($value) => Consts::FILTER_VALUE_UNKNOWN === $value ? Consts::DATA_VALUE_UNKNOWN : $value);
-        } elseif ($selected->contains(Consts::FILTER_VALUE_UNKNOWN)) {
+            $selected = $selected->map(static fn ($value) => Special::UNKNOWN->getValueForFilter() === $value ? self::DATA_VALUE_UNKNOWN : $value);
+        } elseif ($selected->contains(Special::UNKNOWN->getValueForFilter())) {
             $conditions[] = "$this->columnRef IS NULL";
-            $selected = $selected->minus(Consts::FILTER_VALUE_UNKNOWN);
+            $selected = $selected->minus(Special::UNKNOWN->getValueForFilter());
         }
 
         $builder->setParameter($values, $selected);

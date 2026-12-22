@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace App\Filtering\FiltersData;
 
 use App\Filtering\FiltersData\Builder\MutableFilterData;
-use App\Filtering\FiltersData\Data\ItemList;
-use App\Filtering\FiltersData\Data\SpecialItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
+use App\Filtering\FiltersData\Data\SpecialItemVec;
 
 readonly class FilterData
 {
     public function __construct(
-        public ItemList $items,
-        public SpecialItemList $specialItems,
+        public ItemVec $items,
+        public SpecialItemVec $specialItems,
     ) {
     }
 
     public static function from(MutableFilterData $source, int $totalForPopularity): self
     {
         return new FilterData(
-            ItemList::from($source->items, $totalForPopularity),
-            SpecialItemList::from($source->specialItems, $totalForPopularity),
+            ItemVec::from($source->items, $totalForPopularity),
+            SpecialItemVec::from($source->specialItems, $totalForPopularity),
         );
     }
 }

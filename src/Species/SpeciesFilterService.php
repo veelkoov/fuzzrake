@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Species;
 
-use App\Filtering\FiltersData\Builder\SpecialItems;
-use App\Filtering\FiltersData\Data\ItemList;
-use App\Filtering\FiltersData\Data\SpecialItemList;
+use App\Filtering\FiltersData\Builder\MutableSpecialItem;
+use App\Filtering\FiltersData\Data\ItemVec;
+use App\Filtering\FiltersData\Data\SpecialItemVec;
 use App\Filtering\FiltersData\FilterData;
 use App\Filtering\FiltersData\Item;
 use App\Filtering\FiltersData\SpecialItem;
@@ -36,14 +36,14 @@ final class SpeciesFilterService
         $items = $this->getSpeciesList($this->species->getAsTree(), $stats, $allCount);
 
         $knownCount = $this->repository->countActiveCreatorsHavingSpeciesDefined();
-        $unknown = SpecialItem::from(SpecialItems::newUnknown($allCount - $knownCount), $allCount);
+        $unknown = SpecialItem::from(MutableSpecialItem::newUnknown($allCount - $knownCount), $allCount);
 
-        return new FilterData($items, SpecialItemList::of($unknown));
+        return new FilterData($items, SpecialItemVec::of($unknown));
     }
 
-    private function getSpeciesList(SpecieSet $species, StringToInt $stats, int $totalForPopularity): ItemList
+    private function getSpeciesList(SpecieSet $species, StringToInt $stats, int $totalForPopularity): ItemVec
     {
-        return ItemList::mapFrom(
+        return ItemVec::mapFrom(
             $species->filter(static fn (Specie $specie) => !$specie->getHidden()),
             fn (Specie $specie) => $this->specieToStandardItem($specie, $stats, $totalForPopularity),
         );

@@ -11,13 +11,13 @@ use Veelkoov\Debris\Vecs\Base\DVec;
 /**
  * @extends DVec<Item>
  */
-final class ItemList extends DVec
+final class ItemVec extends DVec
 {
     /**
      * @param iterable<MutableItem> $source
      */
-    public static function from(iterable $source, int $totalForPopularity): ItemList
+    public static function from(iterable $source, int $totalForPopularity): ItemVec
     {
-        return ItemList::mapFrom($source, static fn (MutableItem $item) => Item::from($item, $totalForPopularity));
+        return ItemVec::mapFrom($source, static fn (MutableItem $item) => Item::from($item, $totalForPopularity));
     }
 }

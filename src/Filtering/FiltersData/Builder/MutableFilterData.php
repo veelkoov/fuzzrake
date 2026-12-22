@@ -7,12 +7,12 @@ namespace App\Filtering\FiltersData\Builder;
 readonly class MutableFilterData
 {
     public MutableSet $items;
-    public MutableSpecialItemList $specialItems;
+    public MutableSpecialItemVec $specialItems;
 
     public function __construct(
         MutableSpecialItem ...$specialItems,
     ) {
         $this->items = new MutableSet();
-        $this->specialItems = new MutableSpecialItemList($specialItems);
+        $this->specialItems = new MutableSpecialItemVec($specialItems);
     }
 }
