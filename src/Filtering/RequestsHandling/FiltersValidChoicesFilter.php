@@ -22,7 +22,6 @@ use Veelkoov\Debris\Vecs\StringVec;
 class FiltersValidChoicesFilter
 {
     public function __construct(
-        // TODO: This will possibly only contain filters or be eliminated
         private readonly DataService $dataService,
         private readonly SpeciesService $speciesService,
         private readonly PaymentPlansFilter $paymentPlansFilter,
@@ -54,8 +53,8 @@ class FiltersValidChoicesFilter
         $openFor = self::onlyValidValues($choices->openFor,
             $this->dataService->getOpenFor(), Special::NOT_TRACKED, Special::TRACKING_ISSUES);
 
-        $paymentPlans = self::onlyValidValues2($choices->paymentPlans, $this->paymentPlansFilter);
-        $hidden = self::onlyValidValues2($choices->hidden, $this->hiddenFilter);
+        $paymentPlans = self::onlyValidFilterChoices($choices->paymentPlans, $this->paymentPlansFilter);
+        $hidden = self::onlyValidFilterChoices($choices->hidden, $this->hiddenFilter);
 
         return new FiltersChoices(
             $choices->creatorId,
@@ -78,7 +77,7 @@ class FiltersValidChoicesFilter
         );
     }
 
-    private static function onlyValidValues2(StringSet $choices, Filter $filter): StringSet // FIXME: duh
+    private static function onlyValidFilterChoices(StringSet $choices, Filter $filter): StringSet
     {
         $itemsValues = StringVec::mapFrom($filter->getData()->items, static fn (Item $item) => $item->value);
         $specialItemValues = StringVec::mapFrom($filter->getData()->specialItems,
@@ -87,7 +86,7 @@ class FiltersValidChoicesFilter
         return $choices->intersect($itemsValues->plusAll($specialItemValues));
     }
 
-    private static function onlyValidValues(StringSet $givenOptions, StringSet $validOptions, Special ...$additionalValidOptions): StringSet // FIXME: replace w/above
+    private static function onlyValidValues(StringSet $givenOptions, StringSet $validOptions, Special ...$additionalValidOptions): StringSet
     {
         $additionalValidOptions = arr_map($additionalValidOptions, static fn (Special $special) => $special->getValueForFilter());
 
