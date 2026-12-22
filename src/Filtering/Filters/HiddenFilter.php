@@ -35,6 +35,8 @@ class HiddenFilter implements Filter
     #[Override]
     public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void
     {
+        // TODO: This is upside down; we should have a boolean column + text column instead.
+        //       For now, if we want only active, we need to query for hiddenReason == ''
         $filterChoices = new FilterChoices($filtersChoices->hidden, Special::INCLUDE_HIDDEN);
         $selected = new StringSet($filterChoices->hasSpecial(Special::INCLUDE_HIDDEN) ? [] : ['']);
 
