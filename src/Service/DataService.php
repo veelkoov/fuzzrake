@@ -85,12 +85,6 @@ class DataService
         return $this->cache->get(fn () => $this->creatorRepository->getDistinctCountries(), CacheTags::CREATORS, __METHOD__);
     }
 
-    public function getStates(): StringSet // FIXME: Parametrize (and improve cache keys) or rename
-    {
-        return $this->cache->get(fn () => $this->creatorRepository->getDistinctStates(StringSet::of('CA', 'US')),
-            CacheTags::CREATORS, __METHOD__);
-    }
-
     public function getOpenFor(): StringSet
     {
         return $this->cache->get(fn () => $this->cosRepository->getDistinctOpenFor(), [CacheTags::CREATORS, CacheTags::TRACKING], __METHOD__);

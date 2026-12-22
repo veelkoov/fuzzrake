@@ -21,6 +21,7 @@ use App\Utils\Web\Url\FreeUrl;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionException;
+use Veelkoov\Debris\Maps\StringToInt;
 
 trait MocksTrait
 {
@@ -77,11 +78,14 @@ trait MocksTrait
         return $mockedService->getEntityForSubmission($user, $submissionData, $isUpdate);
     }
 
-    protected function getDataServiceStub(int $countAllCreators = 1, int $countActiveCreators = 1): DataService
+    /** @param array<string, int> $countDistinctInActiveCreatorsHaving */
+    protected function getDataServiceStub(int $countAllCreators = 1, int $countActiveCreators = 1,
+        array $countDistinctInActiveCreatorsHaving = ['A state' => 1]): DataService
     {
         $result = self::createStub(DataService::class);
         $result->method('countAllCreators')->willReturn($countAllCreators);
         $result->method('countActiveCreators')->willReturn($countActiveCreators);
+        $result->method('countDistinctInActiveCreatorsHaving')->willReturn(new StringToInt($countDistinctInActiveCreatorsHaving));
 
         return $result;
     }

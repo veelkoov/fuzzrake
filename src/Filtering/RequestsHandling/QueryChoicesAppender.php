@@ -46,7 +46,6 @@ class QueryChoicesAppender
 
         $this->applyCreatorId($builder);
         $this->applyCountries($builder);
-        $this->applyStates($builder);
         $this->applyOpenFor($builder);
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
@@ -160,12 +159,6 @@ class QueryChoicesAppender
     {
         new TextColumnSingleValueFilter('d_c.country', nullable: false)
             ->applyChoicesTo($this->choices->countries, $builder);
-    }
-
-    private function applyStates(QueryBuilder $builder): void
-    {
-        new TextColumnSingleValueFilter('d_c.state', nullable: false)
-            ->applyChoicesTo($this->choices->states, $builder);
     }
 
     private function applyWantsSfw(QueryBuilder $builder): void

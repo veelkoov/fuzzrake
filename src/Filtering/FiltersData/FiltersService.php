@@ -8,7 +8,7 @@ use App\Data\Definitions\Fields\Field;
 use App\Filtering\Filters\Filter;
 use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
-use App\Filtering\Filters\StateFilter;
+use App\Filtering\Filters\StatesFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\Data\ItemVec;
@@ -35,7 +35,7 @@ class FiltersService
         private readonly Cache $cache,
         private readonly PaymentPlansFilter $paymentPlansFilter,
         private readonly HiddenFilter $hiddenFilter,
-        private readonly StateFilter $stateFilter,
+        private readonly StatesFilter $statesFilter,
     ) {
     }
 
@@ -45,6 +45,7 @@ class FiltersService
         return [
             $this->paymentPlansFilter,
             $this->hiddenFilter,
+            $this->statesFilter,
             // TODO: All should be here. Refactor all getXFilterData.
         ];
     }
@@ -63,7 +64,7 @@ class FiltersService
             $this->getOpenFor(),
             $this->getValuesFilterData(Field::LANGUAGES),
             $this->getCountriesFilterData(),
-            $this->stateFilter->getData(),
+            $this->statesFilter->getData(),
             $this->speciesFilterService->getFilterData(),
             $this->hiddenFilter->getData(),
         ), CacheTags::CREATORS, __METHOD__);

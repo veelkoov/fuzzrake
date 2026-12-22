@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filtering\Filters;
 
 use App\Data\Definitions\Fields\Field;
+use App\Filtering\Filters\Query\TextColumnSingleValueFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\FilterData;
@@ -14,8 +15,9 @@ use Doctrine\ORM\QueryBuilder;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-class StateFilter implements Filter
+class StatesFilter implements Filter
 {
+    /** @param list<string> $states */
     public function __construct(
         #[Autowire(param: 'app.filters.states')] private readonly array $states,
         private readonly DataService $dataService,
@@ -29,9 +31,11 @@ class StateFilter implements Filter
         $other = MutableSpecialItem::newOther();
         $result = new MutableFilterData($unknown, $other);
 
-        $statesData = $this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE);
+        foreach ($this->states as $state) {
+            $result->items->addOrIncItem($state, 0);
+        }
 
-        foreach ($statesData as $state => $count) {
+        foreach ($this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE) as $state => $count) {
             if ('' === $state) {
                 $unknown->incCount($count);
             } elseif (!arr_contains($this->states, $state)) {
@@ -47,6 +51,7 @@ class StateFilter implements Filter
     #[Override]
     public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void
     {
-        // TODO: Implement applyQuery() method.
+        new TextColumnSingleValueFilter('d_c.state', nullable: false, common: $this->states)
+            ->applyChoicesTo($filtersChoices->states, $builder);
     }
 }
