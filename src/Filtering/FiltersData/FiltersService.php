@@ -37,15 +37,13 @@ class FiltersService
     ) {
     }
 
-    /**
-     * @return list<Filter>
-     */
+    /** @return list<Filter> */
     public function getFilters(): array
     {
         return [
             $this->paymentPlansFilter,
             $this->hiddenFilter,
-            // TODO: All should be here
+            // TODO: All should be here. Refactor all getXFilterData.
         ];
     }
 
