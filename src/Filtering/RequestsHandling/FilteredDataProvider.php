@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filtering\RequestsHandling;
 
+use App\Filtering\FiltersData\FiltersService;
 use App\Repository\CreatorRepository;
 use App\Service\Cache;
 use App\Service\DataService;
@@ -19,13 +20,14 @@ class FilteredDataProvider
         private readonly CreatorRepository $repository,
         private readonly DataService $dataService,
         private readonly Cache $cache,
+        private readonly FiltersService $filtersService,
     ) {
     }
 
     /**
      * @return ItemsPage<Creator>
      */
-    public function getCreatorsPage(Choices $choices): ItemsPage
+    public function getCreatorsPage(FiltersChoices $choices): ItemsPage
     {
         return $this->cache->get(
             fn () => $this->filterCreatorsBy($choices, $choices->pageNumber),
@@ -37,11 +39,11 @@ class FilteredDataProvider
     /**
      * @return ItemsPage<Creator>
      */
-    private function filterCreatorsBy(Choices $choices, int $pageNumber): ItemsPage
+    private function filterCreatorsBy(FiltersChoices $choices, int $pageNumber): ItemsPage
     {
         $builder = $this->repository->createQueryBuilder('d_c')
             ->leftJoin('d_c.volatileData', 'd_cvd')->addSelect('d_cvd'); // One-to-one, nullable, hydrated always anyway
-        $appender = new QueryChoicesAppender($choices);
+        $appender = new QueryChoicesAppender($this->filtersService, $choices);
         $appender->applyChoices($builder);
 
         $query = $builder->getQuery();

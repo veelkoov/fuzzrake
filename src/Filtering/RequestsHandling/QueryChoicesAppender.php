@@ -11,7 +11,9 @@ use App\Entity\CreatorLabel;
 use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
-use App\Filtering\Consts;
+use App\Filtering\Filters\Query\TextColumnSingleValueFilter;
+use App\Filtering\FiltersData\FiltersService;
+use App\Filtering\Special;
 use App\Utils\StrUtils;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query\Expr\Join;
@@ -23,7 +25,8 @@ use Veelkoov\Debris\Sets\StringSet;
 class QueryChoicesAppender
 {
     public function __construct(
-        private readonly Choices $choices,
+        private readonly FiltersService $filtersService,
+        private readonly FiltersChoices $choices,
     ) {
     }
 
@@ -45,16 +48,18 @@ class QueryChoicesAppender
         $this->applyCountries($builder);
         $this->applyStates($builder);
         $this->applyOpenFor($builder);
-        $this->applyPaymentPlans($builder);
         $this->applySpecies($builder);
         $this->applyWantsSfw($builder);
         $this->applyWorksWithMinors($builder);
-        $this->applyWantsHidden($builder);
         $this->applyCreatorValuesCount($builder, $this->choices->offers, Field::OFFERS);
         $this->applyCreatorValuesCount($builder, $this->choices->styles, Field::STYLES, Field::OTHER_STYLES);
         $this->applyCreatorValuesCount($builder, $this->choices->products, Field::PRODUCTS, Field::OTHER_PRODUCTS);
         $this->applyCreatorValuesCount($builder, $this->choices->features, Field::FEATURES, Field::OTHER_FEATURES, true);
         $this->applyCreatorValuesCount($builder, $this->choices->languages, Field::LANGUAGES);
+
+        foreach ($this->filtersService->getFilters() as $filter) {
+            $filter->applyQuery($builder, $this->choices);
+        }
     }
 
     private function applyOrder(QueryBuilder $builder): void
@@ -153,13 +158,13 @@ class QueryChoicesAppender
 
     private function applyCountries(QueryBuilder $builder): void
     {
-        new SingleColumnSingleValueFilter('d_c.country', nullable: false)
+        new TextColumnSingleValueFilter('d_c.country', nullable: false)
             ->applyChoicesTo($this->choices->countries, $builder);
     }
 
     private function applyStates(QueryBuilder $builder): void
     {
-        new SingleColumnSingleValueFilter('d_c.state', nullable: false)
+        new TextColumnSingleValueFilter('d_c.state', nullable: false)
             ->applyChoicesTo($this->choices->states, $builder);
     }
 
@@ -211,53 +216,6 @@ class QueryChoicesAppender
         }
     }
 
-    private function applyPaymentPlans(QueryBuilder $builder): void
-    {
-        if ($this->choices->paymentPlans->isNotEmpty()) {
-            $this->applyOptionalBoolean($builder, 'd_c.offersPaymentPlans',
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_SUPPORTED),
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_PAYPLANS_NONE),
-                $this->choices->paymentPlans->contains(Consts::FILTER_VALUE_UNKNOWN),
-            );
-        }
-    }
-
-    private function applyOptionalBoolean(QueryBuilder $builder, string $fieldReference, bool $wantsTrue,
-        bool $wantsFalse, bool $wantsNull): void
-    {
-        if ($wantsFalse && $wantsTrue && $wantsNull) {
-            return;
-        }
-
-        $conditions = [];
-
-        if ($wantsNull) {
-            $conditions[] = $builder->expr()->isNull($fieldReference);
-        }
-
-        if ($wantsTrue) {
-            $aTrue = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aTrue");
-            $builder->setParameter($aTrue, true, ParameterType::BOOLEAN);
-        }
-
-        if ($wantsFalse) {
-            $aFalse = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aFalse");
-            $builder->setParameter($aFalse, false, ParameterType::BOOLEAN);
-        }
-
-        QueryBuilderUtils::andWhere($builder, $conditions);
-    }
-
-    private function applyWantsHidden(QueryBuilder $builder): void
-    {
-        if (!$this->choices->wantsHidden) {
-            new SingleColumnSingleValueFilter('d_c.hiddenReason', nullable: false)
-                ->applyChoicesTo(StringSet::of(''), $builder);
-        }
-    }
-
     private function applySpecies(QueryBuilder $builder): void
     {
         if ($this->choices->species->isEmpty()) {
@@ -266,9 +224,9 @@ class QueryChoicesAppender
 
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($this->choices->species, Consts::FILTER_VALUE_UNKNOWN);
+        $items = new FilterChoices($this->choices->species, Special::UNKNOWN);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_UNKNOWN)) {
+        if ($items->hasSpecial(Special::UNKNOWN)) {
             $creatorSpecie = QueryBuilderUtils::getUniqueId();
 
             $conditions[] = $builder->expr()->not($builder->expr()->exists(
@@ -306,10 +264,10 @@ class QueryChoicesAppender
     {
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($this->choices->openFor,
-            Consts::FILTER_VALUE_TRACKING_ISSUES, Consts::FILTER_VALUE_NOT_TRACKED);
+        $items = new FilterChoices($this->choices->openFor,
+            Special::TRACKING_ISSUES, Special::NOT_TRACKED);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_TRACKING_ISSUES)) {
+        if ($items->hasSpecial(Special::TRACKING_ISSUES)) {
             $cvdCsTrackerIssueValueTrue = QueryBuilderUtils::getUniqueId();
 
             $conditions[] = $builder->expr()->eq('d_cvd.csTrackerIssue', ":$cvdCsTrackerIssueValueTrue");
@@ -317,7 +275,7 @@ class QueryChoicesAppender
             $builder->setParameter($cvdCsTrackerIssueValueTrue, true, ParameterType::BOOLEAN);
         }
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_NOT_TRACKED)) {
+        if ($items->hasSpecial(Special::NOT_TRACKED)) {
             $creatorUrl = QueryBuilderUtils::getUniqueId();
             $cuTypeValue = QueryBuilderUtils::getUniqueId();
 
@@ -361,9 +319,9 @@ class QueryChoicesAppender
     {
         $conditions = [];
 
-        $items = new SpecialItemsExtractor($selectedItems, Consts::FILTER_VALUE_OTHER, Consts::FILTER_VALUE_UNKNOWN);
+        $items = new FilterChoices($selectedItems, Special::OTHER, Special::UNKNOWN);
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_OTHER)) {
+        if ($items->hasSpecial(Special::OTHER)) {
             if (null === $otherField) {
                 throw new InvalidArgumentException('Other field not selected');
             }
@@ -383,7 +341,7 @@ class QueryChoicesAppender
             $builder->setParameter($cvFieldNameValue, $otherField->value);
         }
 
-        if ($items->hasSpecial(Consts::FILTER_VALUE_UNKNOWN)) {
+        if ($items->hasSpecial(Special::UNKNOWN)) {
             $creator = QueryBuilderUtils::getUniqueId();
             $creatorValue = QueryBuilderUtils::getUniqueId();
             $cvFieldNameValue = QueryBuilderUtils::getUniqueId();

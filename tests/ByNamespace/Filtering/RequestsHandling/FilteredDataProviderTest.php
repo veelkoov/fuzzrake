@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\ByNamespace\Filtering\RequestsHandling;
 
-use App\Filtering\RequestsHandling\Choices;
+use App\Filtering\FiltersData\FiltersService;
 use App\Filtering\RequestsHandling\FilteredDataProvider;
+use App\Filtering\RequestsHandling\FiltersChoices;
+use App\Filtering\Special;
 use App\Service\DataService;
 use App\Tests\TestUtils\CacheUtils;
 use App\Tests\TestUtils\Cases\FuzzrakeKernelTestCase;
@@ -41,7 +43,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(FiltersService::class));
 
         $result = $subject->getCreatorsPage($this->getChoices(isAdult: false, wantsSfw: false, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000002', self::creatorsListToCreatorIdList($result));
@@ -62,7 +64,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::persistAndFlush($a1, $a2, $a3, $a4, $a5, $a6, $a7);
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(FiltersService::class));
 
         $result = $subject->getCreatorsPage($this->getChoices(isAdult: true, wantsSfw: true, wantsHidden: false, pageNumber: 1));
         self::assertSame('M000001', self::creatorsListToCreatorIdList($result));
@@ -107,7 +109,7 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
 
         self::flush();
 
-        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased());
+        $subject = new FilteredDataProvider(self::getCreatorRepository(), self::getDataServiceStub(), CacheUtils::getArrayBased(), self::getContainerService(FiltersService::class));
 
         $input = $this->getChoices(isAdult: true, wantsSfw: false, wantsHidden: true, pageNumber: $pageRequested);
 
@@ -134,10 +136,11 @@ class FilteredDataProviderTest extends FuzzrakeKernelTestCase
         return implode(', ', arr_sortl($creatorIds));
     }
 
-    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsHidden, int $pageNumber): Choices
+    private function getChoices(bool $isAdult, bool $wantsSfw, bool $wantsHidden, int $pageNumber): FiltersChoices
     {
         $none = new StringSet()->freeze();
+        $hidden = new StringSet($wantsHidden ? [Special::INCLUDE_HIDDEN->getValueForFilter()] : []);
 
-        return new Choices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $isAdult, $wantsSfw, $wantsHidden, creatorMode: false, pageNumber: $pageNumber);
+        return new FiltersChoices('', '', $none, $none, $none, $none, $none, $none, $none, $none, $none, $none, $hidden, $isAdult, $wantsSfw, creatorMode: false, pageNumber: $pageNumber);
     }
 }

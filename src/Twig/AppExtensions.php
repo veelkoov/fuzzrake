@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Data\Definitions\NewCreator;
-use App\Filtering\FiltersData\Data\ItemList;
+use App\Filtering\FiltersData\Data\ItemVec;
 use App\Filtering\FiltersData\Item;
 use App\Utils\Creator\SmartAccessDecorator as Creator;
 use App\Utils\Json;
@@ -89,7 +89,7 @@ class AppExtensions
     }
 
     #[AsTwigFilter('filter_items_matching')]
-    public function filterItemsMatchingFilter(ItemList $items, string $matchWord): ItemList
+    public function filterItemsMatchingFilter(ItemVec $items, string $matchWord): ItemVec
     {
         return $items->filter(static fn (Item $item) => false !== mb_stripos($item->label, $matchWord));
     }
