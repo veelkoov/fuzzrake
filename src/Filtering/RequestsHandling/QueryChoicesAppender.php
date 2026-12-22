@@ -11,6 +11,7 @@ use App\Entity\CreatorLabel;
 use App\Entity\CreatorOfferStatus;
 use App\Entity\CreatorSpecie;
 use App\Entity\CreatorUrl;
+use App\Filtering\Filters\Query\TextColumnSingleValueFilter;
 use App\Filtering\FiltersData\FiltersService;
 use App\Filtering\Special;
 use App\Utils\StrUtils;
@@ -157,13 +158,13 @@ class QueryChoicesAppender
 
     private function applyCountries(QueryBuilder $builder): void
     {
-        new SingleColumnSingleValueFilter('d_c.country', nullable: false)
+        new TextColumnSingleValueFilter('d_c.country', nullable: false)
             ->applyChoicesTo($this->choices->countries, $builder);
     }
 
     private function applyStates(QueryBuilder $builder): void
     {
-        new SingleColumnSingleValueFilter('d_c.state', nullable: false)
+        new TextColumnSingleValueFilter('d_c.state', nullable: false)
             ->applyChoicesTo($this->choices->states, $builder);
     }
 

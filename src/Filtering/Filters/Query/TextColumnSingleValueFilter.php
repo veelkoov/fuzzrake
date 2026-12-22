@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Filtering\RequestsHandling;
+namespace App\Filtering\Filters\Query;
 
+use App\Filtering\RequestsHandling\QueryBuilderUtils;
 use App\Filtering\Special;
 use Doctrine\ORM\QueryBuilder;
 use Veelkoov\Debris\Sets\StringSet;
 
-readonly class SingleColumnSingleValueFilter
+readonly class TextColumnSingleValueFilter
 {
     private const string DATA_VALUE_UNKNOWN = '';
 

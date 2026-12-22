@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filtering\Filters;
 
+use App\Filtering\Filters\Query\TextColumnSingleValueFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\FilterData;
+use App\Filtering\RequestsHandling\FilterChoices;
 use App\Filtering\RequestsHandling\FiltersChoices;
-use App\Filtering\RequestsHandling\SingleColumnSingleValueFilter;
 use App\Filtering\Special;
 use App\Service\DataService;
 use Doctrine\ORM\QueryBuilder;
@@ -32,11 +33,11 @@ class HiddenFilter implements Filter
     }
 
     #[Override]
-    public function applyQuery(QueryBuilder $builder, FiltersChoices $choices): void
+    public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void
     {
-        if (!$choices->hidden->contains(Special::INCLUDE_HIDDEN->getValueForFilter())) {
-            new SingleColumnSingleValueFilter('d_c.hiddenReason', nullable: false)
-                ->applyChoicesTo(StringSet::of(''), $builder);
-        }
+        $filterChoices = new FilterChoices($filtersChoices->hidden, Special::INCLUDE_HIDDEN);
+        $selected = new StringSet($filterChoices->hasSpecial(Special::INCLUDE_HIDDEN) ? [] : ['']);
+
+        new TextColumnSingleValueFilter('d_c.hiddenReason', nullable: false)->applyChoicesTo($selected, $builder);
     }
 }

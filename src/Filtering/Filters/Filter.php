@@ -12,5 +12,5 @@ interface Filter
 {
     public function getData(): FilterData;
 
-    public function applyQuery(QueryBuilder $builder, FiltersChoices $choices): void;
+    public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void;
 }

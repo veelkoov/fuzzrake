@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Filtering\Filters;
 
+use App\Filtering\Filters\Query\NullableBooleanColumnFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\FilterData;
 use App\Filtering\RequestsHandling\FiltersChoices;
-use App\Filtering\RequestsHandling\QueryBuilderUtils;
 use App\Filtering\Special;
 use App\Repository\CreatorRepository;
 use App\Service\DataService;
-use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Override;
 
@@ -40,42 +39,13 @@ class PaymentPlansFilter implements Filter
     }
 
     #[Override]
-    public function applyQuery(QueryBuilder $builder, FiltersChoices $choices): void
+    public function applyQuery(QueryBuilder $builder, FiltersChoices $filtersChoices): void
     {
-        if ($choices->paymentPlans->isNotEmpty()) {
-            $this->applyOptionalBoolean($builder, 'd_c.offersPaymentPlans',
-                $choices->paymentPlans->contains(self::PAYPLANS_SUPPORTED),
-                $choices->paymentPlans->contains(self::PAYPLANS_NONE),
-                $choices->paymentPlans->contains(Special::UNKNOWN->getValueForFilter()),
-            );
-        }
-    }
-
-    private function applyOptionalBoolean(QueryBuilder $builder, string $fieldReference, bool $wantsTrue,
-        bool $wantsFalse, bool $wantsNull): void // TODO: Should be an utility
-    {
-        if ($wantsFalse && $wantsTrue && $wantsNull) {
-            return;
-        }
-
-        $conditions = [];
-
-        if ($wantsNull) {
-            $conditions[] = $builder->expr()->isNull($fieldReference);
-        }
-
-        if ($wantsTrue) {
-            $aTrue = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aTrue");
-            $builder->setParameter($aTrue, true, ParameterType::BOOLEAN);
-        }
-
-        if ($wantsFalse) {
-            $aFalse = QueryBuilderUtils::getUniqueId();
-            $conditions[] = $builder->expr()->eq($fieldReference, ":$aFalse");
-            $builder->setParameter($aFalse, false, ParameterType::BOOLEAN);
-        }
-
-        QueryBuilderUtils::andWhere($builder, $conditions);
+        new NullableBooleanColumnFilter('d_c.offersPaymentPlans')->applyChoicesTo(
+            $filtersChoices->paymentPlans->contains(self::PAYPLANS_SUPPORTED),
+            $filtersChoices->paymentPlans->contains(self::PAYPLANS_NONE),
+            $filtersChoices->paymentPlans->contains(Special::UNKNOWN->getValueForFilter()),
+            $builder,
+        );
     }
 }
