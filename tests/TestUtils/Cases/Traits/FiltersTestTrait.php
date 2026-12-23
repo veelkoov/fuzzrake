@@ -16,18 +16,18 @@ trait FiltersTestTrait
     private static function getCombinedFiltersTestSet(): array
     {
         return [
-            self::creator('M000001', 'CZ', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000002', 'FI', 'State2', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000003', 'FI', 'State1', ['Lang2'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000004', 'FI', 'State1', ['Lang1'], ['Realistic'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000005', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes', 'Indoor feet'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000006', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Tails (as parts/separate)'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000007', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Premades'], ['Open1'], ['Real life animals'], true, false, false),
-            self::creator('M000008', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open2'], ['Real life animals'], true, false, false),
-            self::creator('M000009', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Fantasy creatures'], true, false, false),
-            self::creator('M000010', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], [], false, false, false),
-            self::creator('M000011', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, true, false),
-            self::creator('M000012', 'FI', 'State1', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, true),
+            self::creator('M000001', 'CZ', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000002', 'FI', 'Utah', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000003', 'FI', 'Idaho', ['Lang2'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000004', 'FI', 'Idaho', ['Lang1'], ['Realistic'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000005', 'FI', 'Ida-who?', ['Lang1'], ['Toony'], ['LED eyes', 'Indoor feet'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000006', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Tails (as parts/separate)'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000007', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Premades'], ['Open1'], ['Real life animals'], true, false, false),
+            self::creator('M000008', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open2'], ['Real life animals'], true, false, false),
+            self::creator('M000009', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Fantasy creatures'], true, false, false),
+            self::creator('M000010', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], [], false, false, false),
+            self::creator('M000011', 'FI', '', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, true, false),
+            self::creator('M000012', 'FI', 'Idaho', ['Lang1'], ['Toony'], ['LED eyes'], ['Full plantigrade'], ['Standard commissions'], ['Open1'], ['Real life animals'], true, false, true),
         ];
     }
 
@@ -174,10 +174,12 @@ trait FiltersTestTrait
             ],
 
             'c2'  => [self::getCombinedFiltersTestSet(), ['countries'    => ['CZ']],                        ['M000001']],
-            'c3'  => [self::getCombinedFiltersTestSet(), ['states'       => ['State2']],                    ['M000002']],
+            'c3'  => [self::getCombinedFiltersTestSet(), ['states'       => ['Utah']],                      ['M000002']],
             'c4'  => [self::getCombinedFiltersTestSet(), ['languages'    => ['Lang2']],                     ['M000003']],
             'c5'  => [self::getCombinedFiltersTestSet(), ['styles'       => ['Realistic']],                 ['M000004']],
             'c6'  => [self::getCombinedFiltersTestSet(), ['features'     => ['LED eyes', 'Indoor feet']],   ['M000005']],
+            'c15' => [self::getCombinedFiltersTestSet(), ['states'       => ['*']],                         ['M000005']],
+            'c16' => [self::getCombinedFiltersTestSet(), ['states'       => ['?']],                         ['M000011']],
             'c7'  => [self::getCombinedFiltersTestSet(), ['products'     => ['Tails (as parts/separate)']], ['M000006']],
             'c8'  => [self::getCombinedFiltersTestSet(), ['offers'       => ['Premades']],                  ['M000007']],
             'c9'  => [self::getCombinedFiltersTestSet(), ['openFor'      => ['Open2']],                     ['M000008']],
@@ -200,7 +202,7 @@ trait FiltersTestTrait
                 self::getCombinedFiltersTestSet(),
                 [
                     'countries'    => ['FI', 'CZ'],
-                    'states'       => ['State1', 'State2'],
+                    'states'       => ['Idaho', 'Utah', '*', '?'],
                     'styles'       => ['Toony', 'Realistic'],
                     'products'     => ['Tails (as parts/separate)', 'Full plantigrade'],
                     'offers'       => ['Premades', 'Standard commissions'],

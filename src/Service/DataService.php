@@ -85,11 +85,6 @@ class DataService
         return $this->cache->get(fn () => $this->creatorRepository->getDistinctCountries(), CacheTags::CREATORS, __METHOD__);
     }
 
-    public function getStates(): StringSet
-    {
-        return $this->cache->get(fn () => $this->creatorRepository->getDistinctStates(), CacheTags::CREATORS, __METHOD__);
-    }
-
     public function getOpenFor(): StringSet
     {
         return $this->cache->get(fn () => $this->cosRepository->getDistinctOpenFor(), [CacheTags::CREATORS, CacheTags::TRACKING], __METHOD__);

@@ -11,6 +11,7 @@ use App\Data\Definitions\Styles;
 use App\Filtering\Filters\Filter;
 use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
+use App\Filtering\Filters\StatesFilter;
 use App\Filtering\FiltersData\Item;
 use App\Filtering\FiltersData\SpecialItem;
 use App\Filtering\Special;
@@ -26,6 +27,7 @@ class FiltersValidChoicesFilter
         private readonly SpeciesService $speciesService,
         private readonly PaymentPlansFilter $paymentPlansFilter,
         private readonly HiddenFilter $hiddenFilter,
+        private readonly StatesFilter $statesFilter,
     ) {
     }
 
@@ -33,8 +35,6 @@ class FiltersValidChoicesFilter
     {
         $countries = self::onlyValidValues($choices->countries,
             $this->dataService->getCountries(), Special::UNKNOWN);
-        $states = self::onlyValidValues($choices->states,
-            $this->dataService->getStates(), Special::UNKNOWN);
         $languages = self::onlyValidValues($choices->languages,
             $this->dataService->getLanguages(), Special::UNKNOWN);
 
@@ -53,6 +53,7 @@ class FiltersValidChoicesFilter
         $openFor = self::onlyValidValues($choices->openFor,
             $this->dataService->getOpenFor(), Special::NOT_TRACKED, Special::TRACKING_ISSUES);
 
+        $states = self::onlyValidFilterChoices($choices->states, $this->statesFilter);
         $paymentPlans = self::onlyValidFilterChoices($choices->paymentPlans, $this->paymentPlansFilter);
         $hidden = self::onlyValidFilterChoices($choices->hidden, $this->hiddenFilter);
 

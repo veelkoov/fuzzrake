@@ -6,6 +6,7 @@ namespace App\Tests\ByNamespace\Filtering\RequestsHandling;
 
 use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
+use App\Filtering\Filters\StatesFilter;
 use App\Filtering\RequestsHandling\FiltersChoices;
 use App\Filtering\RequestsHandling\FiltersValidChoicesFilter;
 use App\Repository\CreatorRepository;
@@ -30,13 +31,14 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
             $this->getSpeciesServiceMock(),
             $this->getPaymentPlansFilterStub(),
             new HiddenFilter(self::getDataServiceStub()),
+            new StatesFilter(['Liquid'], self::getDataServiceStub())
         );
 
         $choices = new FiltersChoices(
             '',
             '',
             StringSet::of('FI', '?', 'UK', '*'),
-            StringSet::of('Liquid', '?', 'Solid', '*'),
+            StringSet::of('Liquid', '?', 'Solid', '*', '!'),
             StringSet::of('Finnish', 'Czech', '?', 'English', '*'),
             StringSet::of('Toony', '?', '*', 'Yellow', '!'),
             StringSet::of('LED eyes', '?', '*', 'Oven', '!'),
@@ -45,12 +47,13 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
             StringSet::of('Pancakes', '!', '-', 'Kettles', '*'),
             StringSet::of('Birds', '?', 'Furniture', '*'),
             StringSet::of('None', 'Not available', 'Available', '?', '*', 'Waffles', ''),
-            new StringSet(), false, false, false, 1);
+            StringSet::of('.', '?'),
+            false, false, false, 1);
 
         $result = $subject->getOnlyValidChoices($choices);
 
         self::assertSameItems(['FI', '?'], $result->countries);
-        self::assertSameItems(['Liquid', '?'], $result->states);
+        self::assertSameItems(['Liquid', '?', '*'], $result->states);
         self::assertSameItems(['Finnish', 'Czech', '?'], $result->languages);
         self::assertSameItems(['Toony', '?', '*'], $result->styles);
         self::assertSameItems(['LED eyes', '?', '*'], $result->features);
@@ -59,6 +62,7 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
         self::assertSameItems(['Pancakes', '!', '-'], $result->openFor);
         self::assertSameItems(['Birds', '?'], $result->species);
         self::assertSameItems(['Not available', 'Available', '?'], $result->paymentPlans);
+        self::assertSameItems(['.'], $result->hidden);
     }
 
     private function getPaymentPlansFilterStub(): PaymentPlansFilter
@@ -73,7 +77,6 @@ class FiltersValidChoicesFilterTest extends FuzzrakeTestCase
     {
         $dataServiceMock = $this->createMock(DataService::class);
         $dataServiceMock->expects($this->once())->method('getCountries')->willReturn(StringSet::of('FI'));
-        $dataServiceMock->expects($this->once())->method('getStates')->willReturn(StringSet::of('Liquid'));
         $dataServiceMock->expects($this->once())->method('getOpenFor')->willReturn(StringSet::of('Pancakes', 'Waffles'));
         $dataServiceMock->expects($this->once())->method('getLanguages')->willReturn(StringSet::of('Czech', 'Finnish'));
 

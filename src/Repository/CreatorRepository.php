@@ -132,16 +132,6 @@ class CreatorRepository extends ServiceEntityRepository
         return new StringSet($result); // @phpstan-ignore argument.type (Lack of skill to fix this)
     }
 
-    public function getDistinctStates(): StringSet
-    {
-        $result = $this->createQueryBuilder('d_c')
-            ->select('DISTINCT d_c.state')
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        return new StringSet($result); // @phpstan-ignore argument.type (Lack of skill to fix this)
-    }
-
     public function getActiveOffersPaymentPlansStats(): NullBoolToInt
     {
         $result = $this->createQueryBuilder('d_c')

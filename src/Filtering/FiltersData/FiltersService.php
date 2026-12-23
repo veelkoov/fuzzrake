@@ -8,6 +8,7 @@ use App\Data\Definitions\Fields\Field;
 use App\Filtering\Filters\Filter;
 use App\Filtering\Filters\HiddenFilter;
 use App\Filtering\Filters\PaymentPlansFilter;
+use App\Filtering\Filters\StatesFilter;
 use App\Filtering\FiltersData\Builder\MutableFilterData;
 use App\Filtering\FiltersData\Builder\MutableSpecialItem;
 use App\Filtering\FiltersData\Data\ItemVec;
@@ -34,6 +35,7 @@ class FiltersService
         private readonly Cache $cache,
         private readonly PaymentPlansFilter $paymentPlansFilter,
         private readonly HiddenFilter $hiddenFilter,
+        private readonly StatesFilter $statesFilter,
     ) {
     }
 
@@ -43,6 +45,7 @@ class FiltersService
         return [
             $this->paymentPlansFilter,
             $this->hiddenFilter,
+            $this->statesFilter,
             // TODO: All should be here. Refactor all getXFilterData.
         ];
     }
@@ -61,7 +64,7 @@ class FiltersService
             $this->getOpenFor(),
             $this->getValuesFilterData(Field::LANGUAGES),
             $this->getCountriesFilterData(),
-            $this->getStatesFilterData(),
+            $this->statesFilter->getData(),
             $this->speciesFilterService->getFilterData(),
             $this->hiddenFilter->getData(),
         ), CacheTags::CREATORS, __METHOD__);
@@ -93,25 +96,6 @@ class FiltersService
 
         foreach ($result->items as $item) {
             $item->subitems->sort();
-        }
-
-        return FilterData::from($result, $this->dataService->countActiveCreators());
-    }
-
-    public function getStatesFilterData(): FilterData
-    {
-        $unknown = MutableSpecialItem::newUnknown();
-        $result = new MutableFilterData($unknown);
-
-        $statesData = $this->dataService->countDistinctInActiveCreatorsHaving(Field::STATE);
-
-        foreach ($statesData as $state => $count) {
-            if ('' === $state) {
-                $unknown->incCount($count);
-                continue;
-            }
-
-            $result->items->addOrIncItem($state, $count);
         }
 
         return FilterData::from($result, $this->dataService->countActiveCreators());

@@ -8,10 +8,10 @@ use App\Filtering\RequestsHandling\QueryBuilderUtils;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
 
-readonly class NullableBooleanColumnFilter
+final class NullableBooleanColumnFilter
 {
     public function __construct(
-        private string $columnRef,
+        private readonly string $columnRef,
     ) {
     }
 
