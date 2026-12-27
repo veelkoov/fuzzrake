@@ -94,7 +94,7 @@ class AgeAndSfwFiltersTest extends FuzzrakePantherTestCase
         }
         self::persistAndFlush(...$creators);
 
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(count($creators), 0);
 

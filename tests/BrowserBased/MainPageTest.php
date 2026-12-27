@@ -34,7 +34,7 @@ class MainPageTest extends FuzzrakePantherTestCase
             UserCreator::get(true)->setCreatorId('TEST003')->setName('Test creator 3 DE')->setCountry('DE'),
         );
 
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(3, 3);
         $this->skipCheckListAdultAllowNsfw(3);
@@ -102,7 +102,7 @@ class MainPageTest extends FuzzrakePantherTestCase
         $creator2 = UserCreator::get(true)->setCreatorId('TEST002')->setName('Newer creator 1')->setCountry('CZ')->setDateAdded(UtcClock::at('-41 days'));
 
         self::persistAndFlush($creator1, $creator2);
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(2, 2);
         $this->skipCheckListAdultAllowNsfw(2);
@@ -122,7 +122,7 @@ class MainPageTest extends FuzzrakePantherTestCase
             ->setName('Opening standalone card')
             ->setCreatorId('TEST001')
             ->setHiddenReason('Testing')); // Must show up even if hidden
-        $this->clearCache();
+        self::clearCache();
 
         self::$client->request('GET', $path);
 
@@ -141,7 +141,7 @@ class MainPageTest extends FuzzrakePantherTestCase
     public function testFilterChoicesGetSavedAndRestored(): void
     {
         self::persistAndFlush(UserCreator::get(true)->setCountry('FI'));
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(1, 1);
         $this->skipCheckListAdultAllowNsfw(1);
@@ -174,7 +174,7 @@ class MainPageTest extends FuzzrakePantherTestCase
             ->setCreatorId('TEST001')
             ->setCountry('FI')
             ->setStyles(['Toony']));
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(1, 1);
         $this->skipCheckListAdultAllowNsfw(1);

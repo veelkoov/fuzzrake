@@ -71,7 +71,7 @@ class FiltersTest extends FuzzrakePantherTestCase
     public function testFiltersInBrowser(array $creators, array $filtersSet, array $expectedCreatorIds): void
     {
         self::persistAndFlush(...$creators, ...FiltersData::entitiesFrom($creators));
-        $this->clearCache();
+        self::clearCache();
 
         self::$client->request('GET', '/index.php/');
 

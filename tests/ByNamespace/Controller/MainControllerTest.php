@@ -39,7 +39,7 @@ class MainControllerTest extends FuzzrakeWebTestCase
             ->setFormerly(['Formerly 3A', 'Formerly 3B']);
 
         self::persistAndFlush($creator1, $creator2, $creator3);
-        $this->clearCache();
+        self::clearCache();
 
         $crawler = self::$client->request('GET', '/new');
         self::assertResponseStatusCodeIs(200);

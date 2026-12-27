@@ -36,7 +36,7 @@ abstract class FuzzrakeWebTestCase extends WebTestCase
     {
         parent::setUp();
 
-        $this->clearCache();
+        self::clearCache();
         self::$client = static::createClient();
         self::resetDB();
     }
