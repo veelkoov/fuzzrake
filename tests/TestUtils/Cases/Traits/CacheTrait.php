@@ -9,7 +9,7 @@ use Symfony\Component\Filesystem\Filesystem;
 
 trait CacheTrait
 {
-    protected function clearCache(): void
+    protected static function clearCache(): void
     {
         new Filesystem()->remove(Paths::getSharePoolsDir());
     }
