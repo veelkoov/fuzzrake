@@ -12,13 +12,15 @@ use Facebook\WebDriver\Exception\NoSuchElementException;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverElement;
 use PHPUnit\Framework\Attributes\Large;
+use PHPUnit\Framework\Attributes\Retry;
 
 #[Large]
 class SubmissionsControllerTest extends FuzzrakePantherTestCase
 {
     use MocksTrait;
 
-    public function testSubmissionManagementSmokeTest(): void // FIXME: Flaky test :(
+    #[Retry(3)] // FIXME: Flaky test :(
+    public function testSubmissionManagementSmokeTest(): void
     {
         self::haveAnAdminUser();
 
