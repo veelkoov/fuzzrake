@@ -34,6 +34,8 @@ class MainPageTest extends FuzzrakePantherTestCase
             UserCreator::get(true)->setCreatorId('TEST003')->setName('Test creator 3 DE')->setCountry('DE'),
         );
 
+        $this->clearCache();
+
         $this->loadMainPage(3, 3);
         $this->skipCheckListAdultAllowNsfw(3);
 
