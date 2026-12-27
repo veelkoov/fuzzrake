@@ -30,7 +30,7 @@ class CreatorModeTest extends FuzzrakePantherTestCase
             UserCreator::get()->setName('Creator: minor, WWM')->setCreatorId('TEST002')->setCountry('FI')->setAges(Ages::MINORS)->setNsfwWebsite(false)->setNsfwSocial(false)->setDoesNsfw(false)->setWorksWithMinors(true),
         );
 
-        $this->clearCache();
+        self::clearCache();
 
         // Expect: main page initially shows the checklist and no creators
 

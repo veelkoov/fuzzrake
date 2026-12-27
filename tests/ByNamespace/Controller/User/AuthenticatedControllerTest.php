@@ -20,7 +20,6 @@ class AuthenticatedControllerTest extends FuzzrakeWebTestCase
 
         $creator = UserCreator::get(true, $userEmail)->setCreatorId($creatorId);
         self::persistAndFlush($creator);
-        self::clearCache();
 
         self::loginUser($creator->getUser());
         self::$client->request('GET', '/user/main');

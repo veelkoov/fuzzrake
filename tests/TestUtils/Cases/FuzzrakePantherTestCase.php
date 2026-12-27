@@ -33,6 +33,7 @@ abstract class FuzzrakePantherTestCase extends PantherTestCase
         parent::setUp();
 
         self::stopWebServer(); // This is slow but assures following test won't be broken by "closed entity manager"
+        self::clearCache();
         self::$client = static::createPantherClient(['hostname' => 'localhost']);
         self::$client->getCookieJar()->clear();
         self::$client->manage()->window()->setSize(new WebDriverDimension(1600, 900));

@@ -45,7 +45,7 @@ class FeedbackControllerTest extends FuzzrakePantherTestCase
     public function testFeedbackFromCreatorCardCarriesCreatorIdOverToTheForm(string $expectedCreatorId, Creator $creator): void
     {
         self::persistAndFlush($creator);
-        $this->clearCache();
+        self::clearCache();
 
         $this->loadMainPage(1, 1);
         $this->skipCheckListAdultAllowNsfw(1);

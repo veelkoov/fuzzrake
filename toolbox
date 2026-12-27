@@ -189,7 +189,7 @@ function action() {
 
         'cc')           run_command rm -rf var/{cache,share}/* ;;
 
-        'pu')           run_docker_compose_exec ./bin/phpunit --order-by size,reverse "$@" ;;
+        'pu')           run_docker_compose_exec ./bin/phpunit --order-by size-ascending "$@" ;;
         'pus')          action pu --group small  "$@" ;;
         'pum')          action pu --group medium "$@" ;;
         'pul')          action pu --group large  "$@" ;;
