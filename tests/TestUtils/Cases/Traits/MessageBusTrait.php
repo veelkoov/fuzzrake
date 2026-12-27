@@ -27,7 +27,7 @@ trait MessageBusTrait
         foreach ($transports as $transport) {
             foreach (static::getQueuedMessages($transport) as $envelope) {
                 /** @var Envelope $envelope */
-                if ($envelope->getMessage()::class === $messageClass) {
+                if ($envelope->getMessage() instanceof $messageClass) {
                     $result->add($envelope->getMessage());
                 }
             }
